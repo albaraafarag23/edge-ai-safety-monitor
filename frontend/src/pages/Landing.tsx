@@ -263,7 +263,7 @@ const TEXT = bilingual(
     film: {
       title: "Filmed on a real site",
       lead: "On 6 December 2026 we took the system to a construction site under way. We filmed on phones, then ran the footage through the real detector and rule engine: every box and every alert in this film is the system's own output.",
-      caption: "1 min 43 s · English titles · with sound",
+      caption: "1 min 43 s · English titles",
     },
     results: {
       title: "Measured, not promised",
@@ -320,7 +320,7 @@ const TEXT = bilingual(
     closing: { line: "See your site ", emphasis: "live." },
     companionFooter: "Companion project: SiteSentry Regs, construction-safety regulations with cited clauses",
     credits:
-      "Section photos are frames from our own site footage, 6 December 2026; the smoking photo is from Unsplash. Console screens and recordings are from the running system in test mode.",
+      "Section photos are frames from our own site footage, 6 December 2026. Console screens and recordings are from the running system in test mode.",
   },
   {
     docTitle: `${P} · مراقبة سلامة مواقع البناء بالذكاء الاصطناعي في الموقع`,
@@ -553,7 +553,7 @@ const TEXT = bilingual(
     film: {
       title: "تصوير في موقع حقيقي",
       lead: "في 6 ديسمبر 2026 أخذنا النظام إلى موقع بناء قيد التنفيذ. صوّرنا بالهواتف، ثم مرّرنا اللقطات على الرصد ومحرّك القواعد الحقيقيين: كل مربع وكل تنبيه في هذا الفيلم من مخرجات النظام نفسه.",
-      caption: "دقيقة و43 ثانية · عناوين بالإنجليزية · مع الصوت",
+      caption: "دقيقة و43 ثانية · عناوين بالإنجليزية",
     },
     results: {
       title: "نتائج مقيسة لا وعود",
@@ -610,7 +610,7 @@ const TEXT = bilingual(
     closing: { line: "شاهد موقعك ", emphasis: "مباشرةً." },
     companionFooter: "مشروع مرافق: SiteSentry Regs، لوائح السلامة في البناء مع ذكر البنود",
     credits:
-      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026، وصورة التدخين من Unsplash. شاشات لوحة التحكم وتسجيلاتها من النظام أثناء تشغيله في وضع الاختبار.",
+      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026. شاشات لوحة التحكم وتسجيلاتها من النظام أثناء تشغيله في وضع الاختبار.",
   },
 );
 
@@ -835,7 +835,7 @@ function PpeChapter() {
 function SmokingChapter() {
   const t = useText(TEXT).smoking;
   return (
-    <Chapter id="smoking" n={2} title={t.title} kicker={t.kicker} photo="smoking" focus="80% 50%">
+    <Chapter id="smoking" n={2} title={t.title} kicker={t.kicker} photo="site-smoking" focus="45% 40%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <Stats items={t.stats} className="mt-16 grid gap-10 sm:grid-cols-3" />
       <DenseList items={t.list} />

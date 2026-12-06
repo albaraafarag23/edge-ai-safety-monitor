@@ -121,8 +121,8 @@ export function Login() {
       {/* brand panel */}
       <div className="relative hidden w-[48%] overflow-hidden bg-ink p-12 text-paper lg:flex lg:flex-col">
         <img
-          src="/edition/hero-1200.webp"
-          srcSet="/edition/hero-1200.webp 1200w, /edition/hero-2400.webp 2400w"
+          src="/edition/site-hero-1200.webp"
+          srcSet="/edition/site-hero-1200.webp 1200w, /edition/site-hero-2400.webp 2400w"
           sizes="48vw"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
