@@ -264,6 +264,14 @@ const TEXT = bilingual(
       title: "Filmed on a real site",
       lead: "On 6 December 2026 we took the system to a construction site under way. We filmed on phones, then ran the footage through the real detector and rule engine: every box and every alert in this film is the system's own output.",
       caption: "1 min 43 s · English titles · with sound",
+      photos: [
+        "Two team members in hard hats at a concrete doorway on site, one wearing a high-visibility vest",
+        "Two team members in hard hats on the roof, the construction site behind them",
+        "Three team members by a wall, two in hard hats, the landscape beyond",
+        "Team selfie by a sand pile and a cable drum, two in hard hats",
+        "Four team members inside the building, two in hard hats and vests",
+      ],
+      photosCaption: "The team on site, 6 December 2026",
     },
     results: {
       title: "Measured, not promised",
@@ -554,6 +562,14 @@ const TEXT = bilingual(
       title: "تصوير في موقع حقيقي",
       lead: "في 6 ديسمبر 2026 أخذنا النظام إلى موقع بناء قيد التنفيذ. صوّرنا بالهواتف، ثم مرّرنا اللقطات على الرصد ومحرّك القواعد الحقيقيين: كل مربع وكل تنبيه في هذا الفيلم من مخرجات النظام نفسه.",
       caption: "دقيقة و43 ثانية · عناوين بالإنجليزية · مع الصوت",
+      photos: [
+        "عضوان من الفريق بخوذتين عند مدخل خرساني في الموقع، أحدهما يرتدي سترة عاكسة",
+        "عضوان من الفريق بخوذتين على السطح، وخلفهما موقع البناء",
+        "ثلاثة من الفريق بجوار جدار، اثنان منهم بخوذتين، وخلفهم المنظر الطبيعي",
+        "صورة سيلفي للفريق بجوار كومة رمل وبكرة كابلات، اثنان منهم بخوذتين",
+        "أربعة من الفريق داخل المبنى، اثنان منهم بالخوذات والسترات",
+      ],
+      photosCaption: "الفريق في الموقع، 6 ديسمبر 2026",
     },
     results: {
       title: "نتائج مقيسة لا وعود",
@@ -1232,6 +1248,9 @@ function RulebookChapter() {
 }
 
 /** Measured results, each from a write-up in the project's documentation. */
+/** Sizes of public/edition/site-photo-N.webp, so the page doesn't jump while they load. */
+const SITE_PHOTO_SIZES: [number, number][] = [[750, 1000], [750, 1000], [1000, 750], [1000, 750], [750, 1000]];
+
 /** The film from the site visit: the real detector and rule engine on phone footage, played on request. */
 function SiteFilm() {
   const { lang } = useLang();
@@ -1265,6 +1284,26 @@ function SiteFilm() {
             <source src="/edition/site-film.mp4" type="video/mp4" />
           </video>
           <figcaption className="mt-3 font-serif text-base text-paper/55 italic">{t.caption}</figcaption>
+        </figure>
+        <figure className="reveal mt-14 max-w-5xl">
+          {/* the three upright photos in one row, the two wide ones under them: every photo keeps its shape */}
+          {[[0, 1, 4], [2, 3]].map((row) => (
+            <div key={row.join("-")} className={`mb-3 grid gap-3 sm:mb-4 sm:gap-4 ${row.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+              {row.map((i) => (
+                <img
+                  key={i}
+                  src={`/edition/site-photo-${i + 1}.webp`}
+                  alt={t.photos[i]}
+                  width={SITE_PHOTO_SIZES[i][0]}
+                  height={SITE_PHOTO_SIZES[i][1]}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full rounded-sm"
+                />
+              ))}
+            </div>
+          ))}
+          <figcaption className="font-serif text-base text-paper/55 italic">{t.photosCaption}</figcaption>
         </figure>
       </div>
     </section>
