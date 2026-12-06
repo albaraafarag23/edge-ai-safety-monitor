@@ -245,13 +245,7 @@
    "kind": "team",
    "dur": 9,
    "title": "The team",
-   "photos": [
-    "data/site_footage_2026-12-06/photos/IMG_4793.jpg",
-    "data/site_footage_2026-12-06/photos/IMG_1084.jpg",
-    "data/site_footage_2026-12-06/photos/IMG_1088.jpg",
-    "data/site_footage_2026-12-06/photos/IMG_1090.jpg",
-    "data/site_footage_2026-12-06/photos/IMG_1096.jpg"
-   ],
+   "photos": [],
    "names": [
     "Albaraa Waheed Farag",
     "Youssef Hazem Mohammed",

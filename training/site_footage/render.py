@@ -105,10 +105,11 @@ class Card:
                 if aj<=0: continue
                 if x+img.width>W-140: break
                 im.paste(Image.blend(Image.new('RGB',img.size,PAPER),img,aj),(x,y+int(20*(1-aj)))); x+=img.width+24
-            names=sp['names']; f=SANS(34,460)
+            names=sp['names']; f=SANS(46,460) if not ph else SANS(34,460)
+            y0,dy=(320,96) if not ph else (680,56)
             for j,nm in enumerate(names):
-                al2=a(1.2+0.12*j); col=j%3; row=j//3
-                d.text((140+col*560,680+row*56),nm,font=f,fill=fade(INK,al2))
+                al2=a((0.5 if not ph else 1.2)+0.12*j); nc=2 if not ph else 3; col=j%nc; row=j//nc
+                d.text((140+col*(820 if not ph else 560),y0+row*dy),nm,font=f,fill=fade(INK,al2))
             d.text((140,880),sp['sup'],font=SERIF(44),fill=fade(INK,a(2.4)))
             d.text((140,940),sp['uni'],font=SANS(30,400),fill=fade(MUTED,a(2.6)))
         elif k=='end':
