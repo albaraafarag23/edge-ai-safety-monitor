@@ -320,7 +320,7 @@ const TEXT = bilingual(
     closing: { line: "See your site ", emphasis: "live." },
     companionFooter: "Companion project: SiteSentry Regs, construction-safety regulations with cited clauses",
     credits:
-      "Section photos are frames from our own site footage, 6 December 2026. Console screens and the overview recording are from the running system on that footage; the safety-rules screen and recording are from test mode.",
+      "Section photos are frames from our own site footage, 6 December 2026; the smoking photo is from Unsplash. Console screens and the overview recording are from the running system on that footage; the safety-rules screen and recording are from test mode.",
   },
   {
     docTitle: `${P} · مراقبة سلامة مواقع البناء بالذكاء الاصطناعي في الموقع`,
@@ -610,7 +610,7 @@ const TEXT = bilingual(
     closing: { line: "شاهد موقعك ", emphasis: "مباشرةً." },
     companionFooter: "مشروع مرافق: SiteSentry Regs، لوائح السلامة في البناء مع ذكر البنود",
     credits:
-      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026. شاشات لوحة التحكم وتسجيل النظرة العامة من النظام أثناء تشغيله على هذا التصوير، وشاشة قواعد السلامة وتسجيلها من وضع الاختبار.",
+      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026، وصورة التدخين من Unsplash. شاشات لوحة التحكم وتسجيل النظرة العامة من النظام أثناء تشغيله على هذا التصوير، وشاشة قواعد السلامة وتسجيلها من وضع الاختبار.",
   },
 );
 
@@ -835,7 +835,7 @@ function PpeChapter() {
 function SmokingChapter() {
   const t = useText(TEXT).smoking;
   return (
-    <Chapter id="smoking" n={2} title={t.title} kicker={t.kicker} photo="site-smoking" focus="45% 40%">
+    <Chapter id="smoking" n={2} title={t.title} kicker={t.kicker} photo="smoking" focus="80% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <Stats items={t.stats} className="mt-16 grid gap-10 sm:grid-cols-3" />
       <DenseList items={t.list} />
