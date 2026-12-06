@@ -263,7 +263,7 @@ const TEXT = bilingual(
     film: {
       title: "Filmed on a real site",
       lead: "On 6 December 2026 we took the system to a construction site under way. We filmed on phones, then ran the footage through the real detector and rule engine: every box and every alert in this film is the system's own output.",
-      caption: "1 min 43 s · English titles",
+      caption: "1 min 43 s · English titles · with music",
     },
     results: {
       title: "Measured, not promised",
@@ -553,7 +553,7 @@ const TEXT = bilingual(
     film: {
       title: "تصوير في موقع حقيقي",
       lead: "في 6 ديسمبر 2026 أخذنا النظام إلى موقع بناء قيد التنفيذ. صوّرنا بالهواتف، ثم مرّرنا اللقطات على الرصد ومحرّك القواعد الحقيقيين: كل مربع وكل تنبيه في هذا الفيلم من مخرجات النظام نفسه.",
-      caption: "دقيقة و43 ثانية · عناوين بالإنجليزية",
+      caption: "دقيقة و43 ثانية · عناوين بالإنجليزية · مع موسيقى",
     },
     results: {
       title: "نتائج مقيسة لا وعود",
