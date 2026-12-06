@@ -57,7 +57,7 @@ const TEXT = bilingual(
       line1: "Every risk on site,",
       emphasis: "caught",
       line2: " as it happens.",
-      lead: `${P} turns your site cameras into a safety officer that never looks away. Eight chapters, one safer site.`,
+      lead: `${P} turns your site cameras into a safety officer that never looks away from the site. Eight chapters, one safer site.`,
     },
     ppe: {
       title: "Hard hats & vests",
@@ -270,7 +270,7 @@ const TEXT = bilingual(
       lead: "What the system does on its own test sets and on the Jetson on site. Each figure comes from a measurement written up in the project's documentation.",
       items: [
         ["0.83", "mAP50 of the hard hat and vest model on 82 held-out public test images."],
-        ["59%", "Of bare heads caught on footage from a real site, up from 39%, after training on 316 hand-checked frames from it (tested on 139 frames the model never saw)."],
+        ["95%", "Of rule breaks in our real-site clips raised an alert, the first after about 3 seconds (19 of 20, whole clips run through the system)."],
         ["30 fps", "Live detection on the Jetson Orin Nano: 28 to 32 frames a second from a 30 fps camera, in 25 W mode."],
         ["98%", "Of the smoking model's “smoking” answers are right; it finds 88.5% of smokers, and flags 0.6% of non-smokers."],
         ["99%+", "Faces named right in a 40-person test, with no stranger named, down to faces 28 pixels wide."],
@@ -351,7 +351,7 @@ const TEXT = bilingual(
       line1: "كل خطر في الموقع،",
       emphasis: "يُرصد",
       line2: " لحظة حدوثه.",
-      lead: `يحوّل ${P} كاميرات موقعك إلى مسؤول سلامة لا يغفل لحظة. ثمانية فصول، وموقع أكثر أمانًا.`,
+      lead: `يحوّل ${P} كاميرات موقعك إلى مسؤول سلامة لا يغفل عن الموقع لحظة. ثمانية فصول، وموقع أكثر أمانًا.`,
     },
     ppe: {
       title: "الخوذات والسترات",
@@ -560,7 +560,7 @@ const TEXT = bilingual(
       lead: "ما يحققه النظام على مجموعات الاختبار الخاصة به وعلى جهاز Jetson في الموقع. كل رقم من قياس موثّق في وثائق المشروع.",
       items: [
         ["0.83", "دقة mAP50 لنموذج الخوذة والسترة على 82 صورة اختبار عامة لم تُستخدم في التدريب."],
-        ["59%", "من الرؤوس المكشوفة رُصدت في لقطات من موقع حقيقي، بعد أن كانت 39%، إثر التدريب على 316 إطارًا من الموقع رُوجعت يدويًا (واختُبر على 139 إطارًا لم يرها النموذج)."],
+        ["95%", "من مخالفات القواعد في مقاطعنا من موقع حقيقي أطلقت تنبيهًا، أولها بعد نحو 3 ثوانٍ (19 من 20، بتشغيل المقاطع كاملة على النظام)."],
         ["30 fps", "رصد مباشر على Jetson Orin Nano: من 28 إلى 32 إطارًا في الثانية من كاميرا بمعدل 30، في وضع 25 واط."],
         ["98%", "من إجابات نموذج التدخين «يدخّن» صحيحة، ويرصد 88.5% من المدخنين، وينبّه خطأً على 0.6% من غير المدخنين."],
         ["99%+", "من الوجوه سُمّيت صحيحًا في اختبار من 40 شخصًا، دون تسمية أي غريب، حتى وجوه بعرض 28 بكسل."],
