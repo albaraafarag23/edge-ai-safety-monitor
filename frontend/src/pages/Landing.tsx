@@ -725,7 +725,7 @@ function Hero() {
   const t = useText(TEXT);
   return (
     <section className="relative h-[100svh] min-h-[640px] overflow-hidden bg-ink" data-surface="dark">
-      <Photo name="hero" eager focus="32% 50%" className="absolute inset-0 h-full w-full object-cover" />
+      <Photo name="site-hero" eager focus="32% 50%" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/60" aria-hidden />
       <div className="relative flex h-full items-center justify-center px-5 pt-16">
         {/* framed contents, like the title page of a printed edition */}
@@ -819,7 +819,7 @@ function Stats({ items, className }: { items: Pair[]; className: string }) {
 function PpeChapter() {
   const t = useText(TEXT).ppe;
   return (
-    <Chapter id="ppe" n={1} title={t.title} kicker={t.kicker} photo="ppe" focus="40% 50%">
+    <Chapter id="ppe" n={1} title={t.title} kicker={t.kicker} photo="site-ppe" focus="40% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.4fr_1fr] xl:items-start">
         <Card media={<div className="px-4 pt-8 pb-10 sm:px-10"><CameraFrame /></div>} bare title={t.cardTitle}>
@@ -847,7 +847,7 @@ function ZonesChapter() {
   const all = useText(TEXT);
   const t = all.zones;
   return (
-    <Chapter id="zones" n={3} title={t.title} kicker={t.kicker} photo="zones" focus="52% 50%">
+    <Chapter id="zones" n={3} title={t.title} kicker={t.kicker} photo="site-zones" focus="52% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
         {t.cases.map(([title, text, severity]) => (
@@ -867,7 +867,7 @@ function AlertsChapter() {
   const all = useText(TEXT);
   const t = all.alerts;
   return (
-    <Chapter id="alerts" n={4} title={t.title} kicker={t.kicker} photo="alerts" focus="45% 50%">
+    <Chapter id="alerts" n={4} title={t.title} kicker={t.kicker} photo="site-alerts" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.35fr_1fr] xl:items-start">
         <Card media={<AutoVideo name="overview" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
@@ -916,7 +916,7 @@ function AlertsChapter() {
 function RulesChapter() {
   const t = useText(TEXT).rules;
   return (
-    <Chapter id="rules" n={5} title={t.title} kicker={t.kicker} photo="rules" focus="45% 50%">
+    <Chapter id="rules" n={5} title={t.title} kicker={t.kicker} photo="site-rules" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.35fr_1fr] xl:items-start">
         <Card media={<AutoVideo name="rules" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
@@ -936,7 +936,7 @@ function ConsoleChapter() {
   const shots = lang === "ar" ? "/screenshots/ar" : "/screenshots";
   const [active, setActive] = useState<TourKey>("overview");
   return (
-    <Chapter id="console" n={6} title={t.title} kicker={t.kicker} photo="console" focus="50% 50%">
+    <Chapter id="console" n={6} title={t.title} kicker={t.kicker} photo="site-console" focus="50% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="reveal mt-14 flex flex-wrap gap-2" role="tablist" aria-label={t.tabsLabel}>
         {TOUR_KEYS.map((key) => (
@@ -981,7 +981,7 @@ const FLOW_ICONS = [Video, ScanEye, Cpu, BellRing];
 function EdgeChapter() {
   const t = useText(TEXT).edge;
   return (
-    <Chapter id="edge" n={7} title={t.title} kicker={t.kicker} photo="how" focus="45% 50%">
+    <Chapter id="edge" n={7} title={t.title} kicker={t.kicker} photo="site-how" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       {/* the four steps as one flow: a pulse travels along the line from the camera to the supervisor */}
       <div className="relative mt-16">
@@ -1099,7 +1099,7 @@ function Closing() {
   const t = useText(TEXT);
   return (
     <section className="relative z-10 h-[80svh] min-h-[520px] overflow-hidden bg-ink" data-surface="dark">
-      <Photo name="closing" focus="52% 50%" className="absolute inset-0 h-full w-full object-cover" />
+      <Photo name="site-closing" focus="52% 50%" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30" aria-hidden />
       <div className="relative flex h-full flex-col justify-end px-5 pb-14 text-paper sm:px-8 lg:pe-12 lg:ps-[17rem]">
         <h2 className="max-w-4xl font-display text-[clamp(3rem,9vw,8rem)] leading-[0.88] font-semibold tracking-[-0.045em]">
