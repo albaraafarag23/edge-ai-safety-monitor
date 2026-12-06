@@ -1262,7 +1262,7 @@ function SiteFilm() {
             aria-label={t.title}
             className="aspect-video w-full rounded-sm bg-black"
           >
-            <source src="/edition/site-film.mp4" type="video/mp4" />
+            <source src="/edition/site-film-v2.mp4" type="video/mp4" />
           </video>
           <figcaption className="mt-3 font-serif text-base text-paper/55 italic">{t.caption}</figcaption>
         </figure>
