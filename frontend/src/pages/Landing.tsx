@@ -260,11 +260,17 @@ const TEXT = bilingual(
         ["In the console", "Safety rules shows each rule's clause; the exact wording and the official PDF are one click away."],
       ] as Pair[],
     },
+    film: {
+      title: "Filmed on a real site",
+      lead: "On 6 December 2026 we took the system to a construction site under way. We filmed on phones, then ran the footage through the real detector and rule engine: every box and every alert in this film is the system's own output.",
+      caption: "1 min 43 s · English titles · with sound",
+    },
     results: {
       title: "Measured, not promised",
       lead: "What the system does on its own test sets and on the Jetson on site. Each figure comes from a measurement written up in the project's documentation.",
       items: [
-        ["0.85", "mAP50 of the hard hat and vest model on 82 held-out test images (0.84 after TensorRT on the Jetson)."],
+        ["0.83", "mAP50 of the hard hat and vest model on 82 held-out public test images."],
+        ["59%", "Of bare heads caught on footage from a real site, up from 39%, after training on 316 hand-checked frames from it (tested on 139 frames the model never saw)."],
         ["30 fps", "Live detection on the Jetson Orin Nano: 28 to 32 frames a second from a 30 fps camera, in 25 W mode."],
         ["98%", "Of the smoking model's “smoking” answers are right; it finds 88.5% of smokers, and flags 0.6% of non-smokers."],
         ["99%+", "Faces named right in a 40-person test, with no stranger named, down to faces 28 pixels wide."],
@@ -544,11 +550,17 @@ const TEXT = bilingual(
         ["في لوحة التحكم", "تعرض صفحة قواعد السلامة بند كل قاعدة، والنص الحرفي والملف الرسمي على بُعد نقرة."],
       ] as Pair[],
     },
+    film: {
+      title: "تصوير في موقع حقيقي",
+      lead: "في 6 ديسمبر 2026 أخذنا النظام إلى موقع بناء قيد التنفيذ. صوّرنا بالهواتف، ثم مرّرنا اللقطات على الرصد ومحرّك القواعد الحقيقيين: كل مربع وكل تنبيه في هذا الفيلم من مخرجات النظام نفسه.",
+      caption: "دقيقة و43 ثانية · عناوين بالإنجليزية · مع الصوت",
+    },
     results: {
       title: "نتائج مقيسة لا وعود",
       lead: "ما يحققه النظام على مجموعات الاختبار الخاصة به وعلى جهاز Jetson في الموقع. كل رقم من قياس موثّق في وثائق المشروع.",
       items: [
-        ["0.85", "دقة mAP50 لنموذج الخوذة والسترة على 82 صورة اختبار لم تُستخدم في التدريب (0.84 بعد TensorRT على Jetson)."],
+        ["0.83", "دقة mAP50 لنموذج الخوذة والسترة على 82 صورة اختبار عامة لم تُستخدم في التدريب."],
+        ["59%", "من الرؤوس المكشوفة رُصدت في لقطات من موقع حقيقي، بعد أن كانت 39%، إثر التدريب على 316 إطارًا من الموقع رُوجعت يدويًا (واختُبر على 139 إطارًا لم يرها النموذج)."],
         ["30 fps", "رصد مباشر على Jetson Orin Nano: من 28 إلى 32 إطارًا في الثانية من كاميرا بمعدل 30، في وضع 25 واط."],
         ["98%", "من إجابات نموذج التدخين «يدخّن» صحيحة، ويرصد 88.5% من المدخنين، وينبّه خطأً على 0.6% من غير المدخنين."],
         ["99%+", "من الوجوه سُمّيت صحيحًا في اختبار من 40 شخصًا، دون تسمية أي غريب، حتى وجوه بعرض 28 بكسل."],
@@ -1220,6 +1232,45 @@ function RulebookChapter() {
 }
 
 /** Measured results, each from a write-up in the project's documentation. */
+/** The film from the site visit: the real detector and rule engine on phone footage, played on request. */
+function SiteFilm() {
+  const { lang } = useLang();
+  const t = useText(TEXT).film;
+  const [initial, rest] = splitInitial(t.title, lang);
+  return (
+    <section id="film" className="relative z-10 scroll-mt-16 bg-ink text-paper" data-surface="dark">
+      <div className="px-5 py-24 sm:px-8 sm:py-32 lg:pe-12 lg:ps-[17rem]">
+        <div className="reveal max-w-3xl">
+          <h2 className="font-serif text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl">
+            <span
+              className={`me-[0.02em] inline-block align-[-0.08em] leading-none text-amber-400 italic ${
+                lang === "ar" ? "text-[1.15em]" : "text-[1.45em]"
+              }`}
+            >
+              {initial}
+            </span>
+            {rest}
+          </h2>
+          <p className="mt-6 text-lg leading-8 text-paper/70">{t.lead}</p>
+        </div>
+        <figure className="reveal mt-12 max-w-5xl">
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/edition/site-film.webp"
+            aria-label={t.title}
+            className="aspect-video w-full rounded-sm bg-black"
+          >
+            <source src="/edition/site-film.mp4" type="video/mp4" />
+          </video>
+          <figcaption className="mt-3 font-serif text-base text-paper/55 italic">{t.caption}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 function Results() {
   const t = useText(TEXT).results;
   return (
@@ -1319,6 +1370,7 @@ export function Landing() {
         <ConsoleChapter />
         <EdgeChapter />
         <RulebookChapter />
+        <SiteFilm />
         <Results />
         <Faq />
         <Team />
