@@ -191,7 +191,7 @@ const TEXT = bilingual(
         rules: ["Safety rules", "Switch rules on and off, and set when each one applies and how serious it is."],
       } as Record<TourKey, Pair>,
       screenAlt: (label: string) => `${P} console: ${label}`,
-      screensNote: "Screens from the running system, with test-mode data.",
+      screensNote: "Screens from the running system on our site footage of 6 December 2026; the Safety rules screen is from test mode.",
     },
     edge: {
       title: "On the edge",
@@ -320,7 +320,7 @@ const TEXT = bilingual(
     closing: { line: "See your site ", emphasis: "live." },
     companionFooter: "Companion project: SiteSentry Regs, construction-safety regulations with cited clauses",
     credits:
-      "Section photos are frames from our own site footage, 6 December 2026. Console screens and recordings are from the running system in test mode.",
+      "Section photos are frames from our own site footage, 6 December 2026. Console screens and the overview recording are from the running system on that footage; the safety-rules screen and recording are from test mode.",
   },
   {
     docTitle: `${P} · مراقبة سلامة مواقع البناء بالذكاء الاصطناعي في الموقع`,
@@ -482,7 +482,7 @@ const TEXT = bilingual(
         rules: ["قواعد السلامة", "شغّل القواعد وأوقفها، وحدد متى تُطبَّق كل قاعدة ومدى خطورتها."],
       },
       screenAlt: (label: string) => `لوحة تحكم ${P}: ${label}`,
-      screensNote: "الشاشات من النظام أثناء تشغيله، ببيانات وضع الاختبار.",
+      screensNote: "الشاشات من النظام أثناء تشغيله على تصويرنا في الموقع يوم 6 ديسمبر 2026، وشاشة قواعد السلامة من وضع الاختبار.",
     },
     edge: {
       title: "في الموقع",
@@ -610,7 +610,7 @@ const TEXT = bilingual(
     closing: { line: "شاهد موقعك ", emphasis: "مباشرةً." },
     companionFooter: "مشروع مرافق: SiteSentry Regs، لوائح السلامة في البناء مع ذكر البنود",
     credits:
-      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026. شاشات لوحة التحكم وتسجيلاتها من النظام أثناء تشغيله في وضع الاختبار.",
+      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026. شاشات لوحة التحكم وتسجيل النظرة العامة من النظام أثناء تشغيله على هذا التصوير، وشاشة قواعد السلامة وتسجيلها من وضع الاختبار.",
   },
 );
 
@@ -870,7 +870,7 @@ function AlertsChapter() {
     <Chapter id="alerts" n={4} title={t.title} kicker={t.kicker} photo="site-alerts" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.35fr_1fr] xl:items-start">
-        <Card media={<AutoVideo name="overview" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
+        <Card media={<AutoVideo name="site-overview" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
           {t.card}
         </Card>
         <figure className="reveal">
@@ -933,7 +933,7 @@ function ConsoleChapter() {
   const t = useText(TEXT).console;
   const { lang } = useLang();
   // screenshots of the console in the page's language
-  const shots = lang === "ar" ? "/screenshots/ar" : "/screenshots";
+  const shots = lang === "ar" ? "/screenshots/site/ar" : "/screenshots/site";
   const [active, setActive] = useState<TourKey>("overview");
   return (
     <Chapter id="console" n={6} title={t.title} kicker={t.kicker} photo="site-console" focus="50% 50%">
