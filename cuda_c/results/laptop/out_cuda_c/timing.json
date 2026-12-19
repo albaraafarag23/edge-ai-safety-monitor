@@ -1,0 +1,16 @@
+{
+  "implementation": "CUDA C++ (own kernels) + TensorRT 10.3.0",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda_runtime": 12020,
+  "engine": "models/bench_yolo11n_laptop.engine",
+  "images": 82,
+  "passes": 3,
+  "warmup": 10,
+  "unit": "ms per image",
+  "decode_jpeg_cpu": {"mean": 3.039, "median": 3.015},
+  "preprocess": {"mean": 0.204, "median": 0.200},
+  "inference": {"mean": 1.230, "median": 1.229},
+  "postprocess": {"mean": 0.158, "median": 0.143},
+  "total_pre_infer_post": {"mean": 1.592, "median": 1.584},
+  "candidates_per_image": {"mean": 329.9}
+}

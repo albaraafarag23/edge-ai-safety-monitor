@@ -1,0 +1,5 @@
+yolo_cuda
+*.o
+models/
+third_party/trt_lib/
+results/*/out_*/preds/

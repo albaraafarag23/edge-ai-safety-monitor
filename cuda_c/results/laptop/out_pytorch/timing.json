@@ -1,0 +1,31 @@
+{
+ "implementation": "Python + PyTorch 2.11.0+cu130 (Ultralytics 8.4.41), FP16",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "cuda_runtime": "13.0",
+ "weights": "models/bench_yolo11n.pt",
+ "images": 82,
+ "passes": 3,
+ "warmup": 10,
+ "unit": "ms per image",
+ "python": "3.10.12",
+ "decode_jpeg_cpu": {
+  "mean": 1.911,
+  "median": 1.879
+ },
+ "preprocess": {
+  "mean": 1.104,
+  "median": 1.064
+ },
+ "inference": {
+  "mean": 5.515,
+  "median": 5.34
+ },
+ "postprocess": {
+  "mean": 0.919,
+  "median": 0.881
+ },
+ "total_pre_infer_post": {
+  "mean": 7.537,
+  "median": 7.289
+ }
+}

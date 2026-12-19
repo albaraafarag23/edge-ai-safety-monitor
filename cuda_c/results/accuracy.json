@@ -1,0 +1,34 @@
+{
+ "results/jetson/out_cuda_c/preds": {
+  "precision": 0.8549,
+  "recall": 0.6774,
+  "mAP50": 0.7392,
+  "mAP50_95": 0.4413,
+  "predictions": 8558,
+  "labels": 760
+ },
+ "results/jetson/out_pytorch/preds": {
+  "precision": 0.8763,
+  "recall": 0.6596,
+  "mAP50": 0.7389,
+  "mAP50_95": 0.4408,
+  "predictions": 8561,
+  "labels": 760
+ },
+ "results/laptop/out_cuda_c/preds": {
+  "precision": 0.8599,
+  "recall": 0.671,
+  "mAP50": 0.7401,
+  "mAP50_95": 0.4421,
+  "predictions": 8562,
+  "labels": 760
+ },
+ "results/laptop/out_pytorch/preds": {
+  "precision": 0.8761,
+  "recall": 0.6602,
+  "mAP50": 0.7388,
+  "mAP50_95": 0.4407,
+  "predictions": 8567,
+  "labels": 760
+ }
+}

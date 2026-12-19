@@ -1,0 +1,16 @@
+{
+  "implementation": "CUDA C++ (own kernels) + TensorRT 10.3.0",
+  "gpu": "Orin",
+  "cuda_runtime": 12060,
+  "engine": "models/bench_yolo11n_jetson.engine",
+  "images": 82,
+  "passes": 3,
+  "warmup": 10,
+  "unit": "ms per image",
+  "decode_jpeg_cpu": {"mean": 8.153, "median": 8.095},
+  "preprocess": {"mean": 0.746, "median": 0.739},
+  "inference": {"mean": 5.595, "median": 5.590},
+  "postprocess": {"mean": 0.540, "median": 0.476},
+  "total_pre_infer_post": {"mean": 6.880, "median": 6.812},
+  "candidates_per_image": {"mean": 330.2}
+}

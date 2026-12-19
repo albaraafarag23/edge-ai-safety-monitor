@@ -1,0 +1,76 @@
+{
+ "machine": "albaraa-LOQ-15IRX9",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "torch": "2.11.0+cu130",
+ "ultralytics": "8.4.41",
+ "python": "3.10.12",
+ "settings": {
+  "data": "/home/albaraa/edge-ai-safety-monitor/data/construction-site-safety/data_local.yaml",
+  "weights": "/home/albaraa/edge-ai-safety-monitor/models/yolo11n.pt",
+  "epochs": 10,
+  "imgsz": 640,
+  "batch": 8,
+  "workers": 2
+ },
+ "total_seconds": 349.9,
+ "mean_epoch_seconds": 30.25,
+ "peak_gpu_mem_gb": 1.32,
+ "final_mAP50": 0.6942,
+ "epochs": [
+  {
+   "epoch": 1,
+   "seconds": 43.12,
+   "mAP50": 0.3686
+  },
+  {
+   "epoch": 2,
+   "seconds": 29.08,
+   "mAP50": 0.4671
+  },
+  {
+   "epoch": 3,
+   "seconds": 28.94,
+   "mAP50": 0.5201
+  },
+  {
+   "epoch": 4,
+   "seconds": 28.49,
+   "mAP50": 0.5721
+  },
+  {
+   "epoch": 5,
+   "seconds": 28.97,
+   "mAP50": 0.6203
+  },
+  {
+   "epoch": 6,
+   "seconds": 28.55,
+   "mAP50": 0.6344
+  },
+  {
+   "epoch": 7,
+   "seconds": 28.7,
+   "mAP50": 0.628
+  },
+  {
+   "epoch": 8,
+   "seconds": 28.44,
+   "mAP50": 0.6744
+  },
+  {
+   "epoch": 9,
+   "seconds": 28.76,
+   "mAP50": 0.6704
+  },
+  {
+   "epoch": 10,
+   "seconds": 28.74,
+   "mAP50": 0.6943
+  },
+  {
+   "epoch": 10,
+   "seconds": 30.93,
+   "mAP50": 0.6942
+  }
+ ]
+}
