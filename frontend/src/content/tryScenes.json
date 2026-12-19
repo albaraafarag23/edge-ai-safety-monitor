@@ -1,9 +1,9 @@
 [
  {
   "key": "vest",
-  "image": "/edition/try-vest.webp",
-  "width": 640,
-  "height": 640,
+  "image": "/edition/site-try-vest.webp",
+  "width": 1920,
+  "height": 1080,
   "boxes": [
    {
     "cls": "NO-Safety Vest",
@@ -12,12 +12,26 @@
      "ar": "بدون سترة"
     },
     "box": [
-     0.2736,
-     0.003,
-     0.5406,
-     0.3611
+     0.5909,
+     0.4741,
+     0.6594,
+     0.6847
     ],
     "bad": true
+   },
+   {
+    "cls": "Safety Vest",
+    "label": {
+     "en": "Safety vest",
+     "ar": "سترة عاكسة"
+    },
+    "box": [
+     0.4053,
+     0.5442,
+     0.4867,
+     0.7524
+    ],
+    "bad": false
    },
    {
     "cls": "Hardhat",
@@ -26,10 +40,10 @@
      "ar": "خوذة"
     },
     "box": [
-     0.496,
-     0.0001,
-     0.5852,
-     0.1518
+     0.5898,
+     0.3967,
+     0.6323,
+     0.4501
     ],
     "bad": false
    }
@@ -39,8 +53,8 @@
   "missing": [
    "safety_vest"
   ],
-  "location": "Formwork area",
-  "duration": 12.4,
+  "location": "Ground floor",
+  "duration": 3.0,
   "actions": {
    "en": [
     "Stop the worker and require a high-visibility vest before they continue work.",
@@ -54,16 +68,44 @@
    ]
   },
   "report": {
-   "en": "# Safety Incident Report: PPE missing\n## Summary\nPPE missing (severity HIGH) was detected on camera cam_01, location Formwork area, at 2026-10-11T08:14:05Z UTC. The condition lasted 12.4 seconds before the alert.\n## Violations\n- RULE_PPE_02: High-visibility safety vest required on site\n## Findings\n- Event ID: evt_sample_vest\n- Time (UTC): 2026-10-11T08:14:05Z\n- Camera: cam_01\n- Location: Formwork area\n- Duration: 12.4 s\n- Severity: HIGH\n- Detected entities: Hardhat, NO-Safety Vest\n- Missing equipment: safety_vest\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the worker and require a high-visibility vest before they continue work.\n2. Check that high-visibility vests are available at the site entrance.\n3. Record the violation and repeat the PPE briefing at the next toolbox talk.",
-   "ar": "# تقرير حادثة سلامة: معدات وقاية ناقصة\n## الملخص\nرُصدت حادثة «معدات وقاية ناقصة» (الخطورة: مرتفعة) على الكاميرا cam_01، في الموقع: Formwork area، بتاريخ 2026-10-11T08:14:05Z (بالتوقيت العالمي UTC). استمرت الحالة 12.4 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PPE_02: ارتداء السترة العاكسة إلزامي في الموقع\n## النتائج\n- رقم الحادثة: evt_sample_vest\n- الوقت (UTC): 2026-10-11T08:14:05Z\n- الكاميرا: cam_01\n- الموقع: Formwork area\n- المدة: 12.4 ثانية\n- الخطورة: مرتفعة\n- ما رُصد: خوذة، بدون سترة\n- المعدات الناقصة: سترة عاكسة\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف العامل واطلب منه ارتداء السترة العاكسة قبل متابعة العمل.\n2. تأكد من توفر السترات العاكسة عند مدخل الموقع.\n3. سجّل المخالفة وأعد شرح تعليمات معدات الوقاية في اجتماع السلامة القادم."
+   "en": "# Safety Incident Report: PPE missing\n## Summary\nPPE missing (severity HIGH) was detected on camera cam_01, location Ground floor, at 2026-12-06T10:05:14Z UTC. The condition lasted 3.0 seconds before the alert.\n## Violations\n- RULE_PPE_02: High-visibility safety vest required on site\n## Findings\n- Event ID: evt_site_vest\n- Time (UTC): 2026-12-06T10:05:14Z\n- Camera: cam_01\n- Location: Ground floor\n- Duration: 3.0 s\n- Severity: HIGH\n- Detected entities: Hardhat, NO-Safety Vest, Safety Vest\n- Missing equipment: safety_vest\n- People identified (automatic face recognition, to be confirmed): NOT SPECIFIED\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the worker and require a high-visibility vest before they continue work.\n2. Check that high-visibility vests are available at the site entrance.\n3. Record the violation and repeat the PPE briefing at the next toolbox talk.",
+   "ar": "# تقرير حادثة سلامة: معدات وقاية ناقصة\n## الملخص\nرُصدت حادثة «معدات وقاية ناقصة» (الخطورة: مرتفعة) على الكاميرا cam_01، في الموقع: Ground floor، بتاريخ 2026-12-06T10:05:14Z (بالتوقيت العالمي UTC). استمرت الحالة 3.0 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PPE_02: ارتداء السترة العاكسة إلزامي في الموقع\n## النتائج\n- رقم الحادثة: evt_site_vest\n- الوقت (UTC): 2026-12-06T10:05:14Z\n- الكاميرا: cam_01\n- الموقع: Ground floor\n- المدة: 3.0 ثانية\n- الخطورة: مرتفعة\n- ما رُصد: خوذة، بدون سترة، سترة عاكسة\n- المعدات الناقصة: سترة عاكسة\n- من تم التعرف عليهم (تعرّف آلي على الوجه، يحتاج إلى تأكيد): غير محدد\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف العامل واطلب منه ارتداء السترة العاكسة قبل متابعة العمل.\n2. تأكد من توفر السترات العاكسة عند مدخل الموقع.\n3. سجّل المخالفة وأعد شرح تعليمات معدات الوقاية في اجتماع السلامة القادم."
   }
  },
  {
   "key": "hardhat",
-  "image": "/edition/try-hardhat.webp",
-  "width": 640,
-  "height": 640,
+  "image": "/edition/site-try-hardhat.webp",
+  "width": 880,
+  "height": 495,
   "boxes": [
+   {
+    "cls": "Hardhat",
+    "label": {
+     "en": "Hard hat",
+     "ar": "خوذة"
+    },
+    "box": [
+     0.4305,
+     0.4061,
+     0.4725,
+     0.4656
+    ],
+    "bad": false
+   },
+   {
+    "cls": "Hardhat",
+    "label": {
+     "en": "Hard hat",
+     "ar": "خوذة"
+    },
+    "box": [
+     0.3246,
+     0.3931,
+     0.3709,
+     0.4603
+    ],
+    "bad": false
+   },
    {
     "cls": "NO-Hardhat",
     "label": {
@@ -71,12 +113,26 @@
      "ar": "بدون خوذة"
     },
     "box": [
-     0.3786,
-     0.1085,
-     0.4753,
-     0.2154
+     0.569,
+     0.4242,
+     0.6106,
+     0.4737
     ],
     "bad": true
+   },
+   {
+    "cls": "Safety Vest",
+    "label": {
+     "en": "Safety vest",
+     "ar": "سترة عاكسة"
+    },
+    "box": [
+     0.5462,
+     0.5092,
+     0.6458,
+     0.7413
+    ],
+    "bad": false
    },
    {
     "cls": "NO-Safety Vest",
@@ -85,10 +141,10 @@
      "ar": "بدون سترة"
     },
     "box": [
-     0.3191,
-     0.3245,
-     0.549,
-     1.0
+     0.3031,
+     0.5002,
+     0.3948,
+     0.7639
     ],
     "bad": true
    }
@@ -96,11 +152,10 @@
   "event_type": "PPE_MISSING",
   "severity": "HIGH",
   "missing": [
-   "hard_hat",
-   "safety_vest"
+   "hard_hat"
   ],
-  "location": "Site entrance",
-  "duration": 9.0,
+  "location": "Foundations",
+  "duration": 3.0,
   "actions": {
    "en": [
     "Stop the worker and require a hard hat before they continue work.",
@@ -114,15 +169,15 @@
    ]
   },
   "report": {
-   "en": "# Safety Incident Report: PPE missing\n## Summary\nPPE missing (severity HIGH) was detected on camera cam_01, location Site entrance, at 2026-10-11T08:14:05Z UTC. The condition lasted 9.0 seconds before the alert.\n## Violations\n- RULE_PPE_01: Hard hat required on site\n## Findings\n- Event ID: evt_sample_hardhat\n- Time (UTC): 2026-10-11T08:14:05Z\n- Camera: cam_01\n- Location: Site entrance\n- Duration: 9.0 s\n- Severity: HIGH\n- Detected entities: NO-Hardhat, NO-Safety Vest\n- Missing equipment: hard_hat, safety_vest\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the worker and require a hard hat before they continue work.\n2. Check that hard hats are available at the site entrance.\n3. Record the violation and repeat the PPE briefing at the next toolbox talk.",
-   "ar": "# تقرير حادثة سلامة: معدات وقاية ناقصة\n## الملخص\nرُصدت حادثة «معدات وقاية ناقصة» (الخطورة: مرتفعة) على الكاميرا cam_01، في الموقع: Site entrance، بتاريخ 2026-10-11T08:14:05Z (بالتوقيت العالمي UTC). استمرت الحالة 9.0 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PPE_01: ارتداء الخوذة إلزامي في الموقع\n## النتائج\n- رقم الحادثة: evt_sample_hardhat\n- الوقت (UTC): 2026-10-11T08:14:05Z\n- الكاميرا: cam_01\n- الموقع: Site entrance\n- المدة: 9.0 ثانية\n- الخطورة: مرتفعة\n- ما رُصد: بدون خوذة، بدون سترة\n- المعدات الناقصة: خوذة، سترة عاكسة\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف العامل واطلب منه ارتداء الخوذة قبل متابعة العمل.\n2. تأكد من توفر الخوذات عند مدخل الموقع.\n3. سجّل المخالفة وأعد شرح تعليمات معدات الوقاية في اجتماع السلامة القادم."
+   "en": "# Safety Incident Report: PPE missing\n## Summary\nPPE missing (severity HIGH) was detected on camera cam_01, location Foundations, at 2026-12-06T11:13:47Z UTC. The condition lasted 3.0 seconds before the alert.\n## Violations\n- RULE_PPE_01: Hard hat required on site\n## Findings\n- Event ID: evt_site_hardhat\n- Time (UTC): 2026-12-06T11:13:47Z\n- Camera: cam_01\n- Location: Foundations\n- Duration: 3.0 s\n- Severity: HIGH\n- Detected entities: Hardhat, NO-Hardhat, NO-Safety Vest, Safety Vest\n- Missing equipment: hard_hat\n- People identified (automatic face recognition, to be confirmed): NOT SPECIFIED\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the worker and require a hard hat before they continue work.\n2. Check that hard hats are available at the site entrance.\n3. Record the violation and repeat the PPE briefing at the next toolbox talk.",
+   "ar": "# تقرير حادثة سلامة: معدات وقاية ناقصة\n## الملخص\nرُصدت حادثة «معدات وقاية ناقصة» (الخطورة: مرتفعة) على الكاميرا cam_01، في الموقع: Foundations، بتاريخ 2026-12-06T11:13:47Z (بالتوقيت العالمي UTC). استمرت الحالة 3.0 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PPE_01: ارتداء الخوذة إلزامي في الموقع\n## النتائج\n- رقم الحادثة: evt_site_hardhat\n- الوقت (UTC): 2026-12-06T11:13:47Z\n- الكاميرا: cam_01\n- الموقع: Foundations\n- المدة: 3.0 ثانية\n- الخطورة: مرتفعة\n- ما رُصد: خوذة، بدون خوذة، بدون سترة، سترة عاكسة\n- المعدات الناقصة: خوذة\n- من تم التعرف عليهم (تعرّف آلي على الوجه، يحتاج إلى تأكيد): غير محدد\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف العامل واطلب منه ارتداء الخوذة قبل متابعة العمل.\n2. تأكد من توفر الخوذات عند مدخل الموقع.\n3. سجّل المخالفة وأعد شرح تعليمات معدات الوقاية في اجتماع السلامة القادم."
   }
  },
  {
   "key": "machinery",
-  "image": "/edition/try-machinery.webp",
-  "width": 640,
-  "height": 520,
+  "image": "/edition/site-try-machinery.webp",
+  "width": 1320,
+  "height": 742,
   "boxes": [
    {
     "cls": "Person",
@@ -131,10 +186,10 @@
      "ar": "شخص"
     },
     "box": [
-     0.5058,
-     0.3665,
-     0.606,
-     0.8752
+     0.4921,
+     0.2518,
+     0.5594,
+     0.6789
     ],
     "bad": true
    },
@@ -145,10 +200,10 @@
      "ar": "شخص"
     },
     "box": [
-     0.4026,
-     0.484,
-     0.5446,
-     0.9998
+     0.4131,
+     0.2952,
+     0.4798,
+     0.7206
     ],
     "bad": true
    },
@@ -159,10 +214,10 @@
      "ar": "آلة"
     },
     "box": [
-     0.351,
-     0.1294,
-     0.9947,
-     0.9682
+     0.0489,
+     0.0113,
+     0.4831,
+     0.8947
     ],
     "bad": true
    }
@@ -171,7 +226,7 @@
   "severity": "CRITICAL",
   "missing": [],
   "location": "Earthworks",
-  "duration": 3.2,
+  "duration": 1.0,
   "actions": {
    "en": [
     "Stop the machine and separate the worker from it immediately.",
@@ -185,8 +240,8 @@
    ]
   },
   "report": {
-   "en": "# Safety Incident Report: Person near machinery\n## Summary\nPerson near machinery (severity CRITICAL) was detected on camera cam_01, location Earthworks, at 2026-10-11T08:14:05Z UTC. The condition lasted 3.2 seconds before the alert.\n## Violations\n- RULE_PROX_01: Worker too close to moving machinery\n## Findings\n- Event ID: evt_sample_machinery\n- Time (UTC): 2026-10-11T08:14:05Z\n- Camera: cam_01\n- Location: Earthworks\n- Duration: 3.2 s\n- Severity: CRITICAL\n- Detected entities: Person, machinery\n- Missing equipment: NOT SPECIFIED\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the machine and separate the worker from it immediately.\n2. Re-establish the exclusion zone around operating machinery.\n3. Brief the operator and nearby workers on safe distances and a banksman's role.",
-   "ar": "# تقرير حادثة سلامة: شخص قرب آلة\n## الملخص\nرُصدت حادثة «شخص قرب آلة» (الخطورة: حرجة) على الكاميرا cam_01، في الموقع: Earthworks، بتاريخ 2026-10-11T08:14:05Z (بالتوقيت العالمي UTC). استمرت الحالة 3.2 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PROX_01: عامل قريب جدًا من آلة تعمل\n## النتائج\n- رقم الحادثة: evt_sample_machinery\n- الوقت (UTC): 2026-10-11T08:14:05Z\n- الكاميرا: cam_01\n- الموقع: Earthworks\n- المدة: 3.2 ثانية\n- الخطورة: حرجة\n- ما رُصد: شخص، آلات\n- المعدات الناقصة: غير محدد\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف الآلة وأبعد العامل عنها فورًا.\n2. أعد تحديد منطقة الحظر حول الآلات العاملة.\n3. اشرح للمشغل والعمال القريبين مسافات الأمان ودور الموجّه."
+   "en": "# Safety Incident Report: Person near machinery\n## Summary\nPerson near machinery (severity CRITICAL) was detected on camera cam_01, location Earthworks, at 2026-12-06T10:33:50Z UTC. The condition lasted 1.0 seconds before the alert.\n## Violations\n- RULE_PROX_01: Worker too close to moving machinery\n## Findings\n- Event ID: evt_site_machinery\n- Time (UTC): 2026-12-06T10:33:50Z\n- Camera: cam_01\n- Location: Earthworks\n- Duration: 1.0 s\n- Severity: CRITICAL\n- Detected entities: Person, machinery\n- Missing equipment: NOT SPECIFIED\n- People identified (automatic face recognition, to be confirmed): NOT SPECIFIED\n- Evidence attached: snapshot, video_clip\n## Recommended Actions\n1. Stop the machine and separate the worker from it immediately.\n2. Re-establish the exclusion zone around operating machinery.\n3. Brief the operator and nearby workers on safe distances and a banksman's role.",
+   "ar": "# تقرير حادثة سلامة: شخص قرب آلة\n## الملخص\nرُصدت حادثة «شخص قرب آلة» (الخطورة: حرجة) على الكاميرا cam_01، في الموقع: Earthworks، بتاريخ 2026-12-06T10:33:50Z (بالتوقيت العالمي UTC). استمرت الحالة 1.0 ثانية قبل التنبيه.\n## المخالفات\n- RULE_PROX_01: عامل قريب جدًا من آلة تعمل\n## النتائج\n- رقم الحادثة: evt_site_machinery\n- الوقت (UTC): 2026-12-06T10:33:50Z\n- الكاميرا: cam_01\n- الموقع: Earthworks\n- المدة: 1.0 ثانية\n- الخطورة: حرجة\n- ما رُصد: شخص، آلات\n- المعدات الناقصة: غير محدد\n- من تم التعرف عليهم (تعرّف آلي على الوجه، يحتاج إلى تأكيد): غير محدد\n- الأدلة المرفقة: لقطة، مقطع فيديو\n## الإجراءات الموصى بها\n1. أوقف الآلة وأبعد العامل عنها فورًا.\n2. أعد تحديد منطقة الحظر حول الآلات العاملة.\n3. اشرح للمشغل والعمال القريبين مسافات الأمان ودور الموجّه."
   }
  }
 ]

@@ -1,0 +1,277 @@
+{
+ "replay_dir": "outputs/eval/site_2026-12-06/replay_ft",
+ "clip_times": {
+  "IMG_1068": "11:52",
+  "IMG_1071": "11:55",
+  "IMG_1072": "11:57",
+  "IMG_1077": "12:03",
+  "IMG_1080": "12:05",
+  "IMG_1082": "12:07",
+  "IMG_1093": "12:23",
+  "IMG_1094": "12:33",
+  "IMG_1098": "13:10",
+  "IMG_1099": "13:11",
+  "IMG_1100": "13:13",
+  "IMG_4796": "13:21"
+ },
+ "segments": [
+  {
+   "type": "card",
+   "kind": "title",
+   "dur": 5.5,
+   "kicker": "Graduation project  \u00b7  Misr University for Science & Technology",
+   "title": "SiteSentry",
+   "sub": "An edge AI that watches a construction site for safety risks",
+   "foot": "Filmed on a real site, 6 December 2026"
+  },
+  {
+   "type": "card",
+   "kind": "chapter",
+   "dur": 3,
+   "num": "I.",
+   "title": "The site",
+   "sub": "Where accidents start small"
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1072",
+   "from": 0,
+   "to": 5,
+   "overlay": false,
+   "caption": [
+    "One site. One camera.",
+    "A building under construction, 6 December 2026"
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1098",
+   "from": 1,
+   "to": 5,
+   "overlay": false
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1100",
+   "from": 0,
+   "to": 4,
+   "overlay": false,
+   "caption": [
+    "People, machines, open edges",
+    "and no one can watch every corner"
+   ]
+  },
+  {
+   "type": "card",
+   "kind": "statement",
+   "dur": 5.5,
+   "lines": [
+    "A missing hard hat.",
+    "A step too close to a machine.",
+    "Someone on the ground."
+   ],
+   "italic": [
+    2
+   ],
+   "foot": "SiteSentry notices, and tells the supervisor what to do."
+  },
+  {
+   "type": "card",
+   "kind": "chapter",
+   "dur": 3,
+   "num": "II.",
+   "title": "What it sees",
+   "sub": "The real system, run on our footage"
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1068",
+   "from": 0,
+   "to": 4.5,
+   "caption": [
+    "Hard hat and vest: all clear",
+    "Every person is checked in every frame"
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1077",
+   "from": 0,
+   "to": 4.8,
+   "caption": [
+    "A hard hat in the hand, not on the head",
+    "After 3 seconds, an alert"
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1080",
+   "from": 0,
+   "to": 5.5,
+   "caption": [
+    "No vest. No hard hat.",
+    "Each problem gets its own alert"
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1093",
+   "from": 0,
+   "to": 5.5,
+   "caption": [
+    "A worker with no protection at all",
+    ""
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1094",
+   "from": 0,
+   "to": 5,
+   "caption": [
+    "Too close to a working excavator",
+    "The most serious alert: within one second"
+   ]
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_1082",
+   "from": 0,
+   "to": 5.6,
+   "caption": [
+    "Someone on the ground",
+    "The alert goes out after 5 seconds without getting up"
+   ],
+   "notes": [
+    {
+     "at": 1.0,
+     "to": 5.6,
+     "k": "DETECTED  \u00b7  WAITING 5 S",
+     "t": "Person down"
+    }
+   ],
+   "rules": [
+    "RULE_POSE_01"
+   ]
+  },
+  {
+   "type": "card",
+   "kind": "chapter",
+   "dur": 3,
+   "num": "III.",
+   "title": "The alert",
+   "sub": "Plain words, and what to do now"
+  },
+  {
+   "type": "card",
+   "kind": "flow",
+   "dur": 7.5,
+   "title": "From camera to supervisor, in seconds",
+   "steps": [
+    [
+     "Camera",
+     "A 12 MP camera\non the site"
+    ],
+    [
+     "Jetson",
+     "Finds people, hard hats,\nvests and machines,\nabout 25 times a second"
+    ],
+    [
+     "Rules",
+     "Waits a few seconds,\nso a glimpse doesn't\nbecome an alarm"
+    ],
+    [
+     "Alert",
+     "Email and console:\nwhat happened,\nwhat to do now"
+    ]
+   ],
+   "foot": "The clips you just saw went through this same detector and rule engine."
+  },
+  {
+   "type": "card",
+   "kind": "alertcard",
+   "dur": 8,
+   "title": "What the supervisor gets",
+   "sub": "Written for people, not engineers",
+   "tag": "HIGH  \u00b7  NO HARD HAT",
+   "headline": "Someone is working without a hard hat",
+   "when": "6 December, 12:05  \u00b7  Ground floor",
+   "actions": [
+    "Stop the worker and require a hard hat before they continue work.",
+    "Check that hard hats are available at the site entrance.",
+    "Record the violation and repeat the PPE briefing at the next toolbox talk."
+   ],
+   "snap": "data/site_footage_2026-12-06/frames/IMG_1080/IMG_1080_00090.jpg",
+   "snap_caption": "Snapshot from the alert"
+  },
+  {
+   "type": "card",
+   "kind": "chapter",
+   "dur": 3,
+   "num": "IV.",
+   "title": "Tested on our site",
+   "sub": "New footage, checked by hand"
+  },
+  {
+   "type": "card",
+   "kind": "results",
+   "dur": 9,
+   "title": "Trained on our own footage",
+   "sub": "139 test frames the model never saw  \u00b7  315 people checked by hand",
+   "rows": [
+    [
+     "Bare heads caught",
+     39,
+     59,
+     "%"
+    ],
+    [
+     "Missing vests caught",
+     62,
+     65,
+     "%"
+    ],
+    [
+     "Safety score (mAP50)",
+     76,
+     84,
+     ""
+    ]
+   ],
+   "foot": "Before: trained on public photos only.   After: public photos plus 316 hand-checked frames from this site.\nSafety score: people, hard hats, vests, and missing hard hats and vests."
+  },
+  {
+   "type": "card",
+   "kind": "team",
+   "dur": 9,
+   "title": "The team",
+   "photos": [],
+   "names": [
+    "Albaraa Waheed Farag",
+    "Youssef Hazem Mohammed",
+    "Youssef Mohammed Nofal",
+    "Omar Ahmed Abdelnabi",
+    "Abdullah Mohammed Attia",
+    "Ebtsam Mohamed Hassan",
+    "Hassan Salah Eldien Hassan"
+   ],
+   "sup": "Supervised by Dr. Mahmoud Sayed Kamel Hassan",
+   "uni": "Misr University for Science & Technology  \u00b7  2026"
+  },
+  {
+   "type": "clip",
+   "clip": "IMG_4796",
+   "from": 2,
+   "to": 8,
+   "overlay": false
+  },
+  {
+   "type": "card",
+   "kind": "end",
+   "dur": 5,
+   "title": "SiteSentry",
+   "sub": "Safer sites, one camera at a time",
+   "foot": "Thank you"
+  }
+ ]
+}

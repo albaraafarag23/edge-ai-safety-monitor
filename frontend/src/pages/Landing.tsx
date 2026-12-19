@@ -57,7 +57,7 @@ const TEXT = bilingual(
       line1: "Every risk on site,",
       emphasis: "caught",
       line2: " as it happens.",
-      lead: `${P} turns your site cameras into a safety officer that never looks away. Eight chapters, one safer site.`,
+      lead: `${P} turns your site cameras into a safety officer that never looks away from the site. Eight chapters, one safer site.`,
     },
     ppe: {
       title: "Hard hats & vests",
@@ -191,7 +191,7 @@ const TEXT = bilingual(
         rules: ["Safety rules", "Switch rules on and off, and set when each one applies and how serious it is."],
       } as Record<TourKey, Pair>,
       screenAlt: (label: string) => `${P} console: ${label}`,
-      screensNote: "Screens from the running system, with test-mode data.",
+      screensNote: "Screens from the running system on our site footage of 6 December 2026; the Safety rules screen is from test mode.",
     },
     edge: {
       title: "On the edge",
@@ -260,11 +260,17 @@ const TEXT = bilingual(
         ["In the console", "Safety rules shows each rule's clause; the exact wording and the official PDF are one click away."],
       ] as Pair[],
     },
+    film: {
+      title: "Filmed on a real site",
+      lead: "On 6 December 2026 we took the system to a construction site under way. We filmed on phones, then ran the footage through the real detector and rule engine: every box and every alert in this film is the system's own output.",
+      caption: "1 min 38 s · English titles · with music",
+    },
     results: {
       title: "Measured, not promised",
       lead: "What the system does on its own test sets and on the Jetson on site. Each figure comes from a measurement written up in the project's documentation.",
       items: [
-        ["0.85", "mAP50 of the hard hat and vest model on 82 held-out test images (0.84 after TensorRT on the Jetson)."],
+        ["0.83", "mAP50 of the hard hat and vest model on 82 held-out public test images."],
+        ["95%", "Of rule breaks in our real-site clips raised an alert, the first after about 3 seconds (19 of 20, whole clips run through the system)."],
         ["30 fps", "Live detection on the Jetson Orin Nano: 28 to 32 frames a second from a 30 fps camera, in 25 W mode."],
         ["98%", "Of the smoking model's “smoking” answers are right; it finds 88.5% of smokers, and flags 0.6% of non-smokers."],
         ["99%+", "Faces named right in a 40-person test, with no stranger named, down to faces 28 pixels wide."],
@@ -313,8 +319,8 @@ const TEXT = bilingual(
     },
     closing: { line: "See your site ", emphasis: "live." },
     companionFooter: "Companion project: SiteSentry Regs, construction-safety regulations with cited clauses",
-    credits: (names: string) =>
-      `Photos from Unsplash by ${names}. Console screens and recordings are from the running system in test mode.`,
+    credits:
+      "Section photos are frames from our own site footage, 6 December 2026; the smoking photo is from Unsplash. Console screens and the overview recording are from the running system on that footage; the safety-rules screen and recording are from test mode.",
   },
   {
     docTitle: `${P} · مراقبة سلامة مواقع البناء بالذكاء الاصطناعي في الموقع`,
@@ -345,7 +351,7 @@ const TEXT = bilingual(
       line1: "كل خطر في الموقع،",
       emphasis: "يُرصد",
       line2: " لحظة حدوثه.",
-      lead: `يحوّل ${P} كاميرات موقعك إلى مسؤول سلامة لا يغفل لحظة. ثمانية فصول، وموقع أكثر أمانًا.`,
+      lead: `يحوّل ${P} كاميرات موقعك إلى مسؤول سلامة لا يغفل عن الموقع لحظة. ثمانية فصول، وموقع أكثر أمانًا.`,
     },
     ppe: {
       title: "الخوذات والسترات",
@@ -476,7 +482,7 @@ const TEXT = bilingual(
         rules: ["قواعد السلامة", "شغّل القواعد وأوقفها، وحدد متى تُطبَّق كل قاعدة ومدى خطورتها."],
       },
       screenAlt: (label: string) => `لوحة تحكم ${P}: ${label}`,
-      screensNote: "الشاشات من النظام أثناء تشغيله، ببيانات وضع الاختبار.",
+      screensNote: "الشاشات من النظام أثناء تشغيله على تصويرنا في الموقع يوم 6 ديسمبر 2026، وشاشة قواعد السلامة من وضع الاختبار.",
     },
     edge: {
       title: "في الموقع",
@@ -544,11 +550,17 @@ const TEXT = bilingual(
         ["في لوحة التحكم", "تعرض صفحة قواعد السلامة بند كل قاعدة، والنص الحرفي والملف الرسمي على بُعد نقرة."],
       ] as Pair[],
     },
+    film: {
+      title: "تصوير في موقع حقيقي",
+      lead: "في 6 ديسمبر 2026 أخذنا النظام إلى موقع بناء قيد التنفيذ. صوّرنا بالهواتف، ثم مرّرنا اللقطات على الرصد ومحرّك القواعد الحقيقيين: كل مربع وكل تنبيه في هذا الفيلم من مخرجات النظام نفسه.",
+      caption: "دقيقة و38 ثانية · عناوين بالإنجليزية · مع موسيقى",
+    },
     results: {
       title: "نتائج مقيسة لا وعود",
       lead: "ما يحققه النظام على مجموعات الاختبار الخاصة به وعلى جهاز Jetson في الموقع. كل رقم من قياس موثّق في وثائق المشروع.",
       items: [
-        ["0.85", "دقة mAP50 لنموذج الخوذة والسترة على 82 صورة اختبار لم تُستخدم في التدريب (0.84 بعد TensorRT على Jetson)."],
+        ["0.83", "دقة mAP50 لنموذج الخوذة والسترة على 82 صورة اختبار عامة لم تُستخدم في التدريب."],
+        ["95%", "من مخالفات القواعد في مقاطعنا من موقع حقيقي أطلقت تنبيهًا، أولها بعد نحو 3 ثوانٍ (19 من 20، بتشغيل المقاطع كاملة على النظام)."],
         ["30 fps", "رصد مباشر على Jetson Orin Nano: من 28 إلى 32 إطارًا في الثانية من كاميرا بمعدل 30، في وضع 25 واط."],
         ["98%", "من إجابات نموذج التدخين «يدخّن» صحيحة، ويرصد 88.5% من المدخنين، وينبّه خطأً على 0.6% من غير المدخنين."],
         ["99%+", "من الوجوه سُمّيت صحيحًا في اختبار من 40 شخصًا، دون تسمية أي غريب، حتى وجوه بعرض 28 بكسل."],
@@ -597,8 +609,8 @@ const TEXT = bilingual(
     },
     closing: { line: "شاهد موقعك ", emphasis: "مباشرةً." },
     companionFooter: "مشروع مرافق: SiteSentry Regs، لوائح السلامة في البناء مع ذكر البنود",
-    credits: (names: string) =>
-      `الصور من Unsplash بعدسة ${names}. شاشات لوحة التحكم وتسجيلاتها من النظام أثناء تشغيله في وضع الاختبار.`,
+    credits:
+      "صور الأقسام لقطات من تصويرنا في الموقع يوم 6 ديسمبر 2026، وصورة التدخين من Unsplash. شاشات لوحة التحكم وتسجيل النظرة العامة من النظام أثناء تشغيله على هذا التصوير، وشاشة قواعد السلامة وتسجيلها من وضع الاختبار.",
   },
 );
 
@@ -713,7 +725,7 @@ function Hero() {
   const t = useText(TEXT);
   return (
     <section className="relative h-[100svh] min-h-[640px] overflow-hidden bg-ink" data-surface="dark">
-      <Photo name="hero" eager className="absolute inset-0 h-full w-full object-cover" />
+      <Photo name="site-hero" eager focus="32% 50%" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/60" aria-hidden />
       <div className="relative flex h-full items-center justify-center px-5 pt-16">
         {/* framed contents, like the title page of a printed edition */}
@@ -807,7 +819,7 @@ function Stats({ items, className }: { items: Pair[]; className: string }) {
 function PpeChapter() {
   const t = useText(TEXT).ppe;
   return (
-    <Chapter id="ppe" n={1} title={t.title} kicker={t.kicker} photo="ppe">
+    <Chapter id="ppe" n={1} title={t.title} kicker={t.kicker} photo="site-ppe" focus="40% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.4fr_1fr] xl:items-start">
         <Card media={<div className="px-4 pt-8 pb-10 sm:px-10"><CameraFrame /></div>} bare title={t.cardTitle}>
@@ -835,7 +847,7 @@ function ZonesChapter() {
   const all = useText(TEXT);
   const t = all.zones;
   return (
-    <Chapter id="zones" n={3} title={t.title} kicker={t.kicker} photo="zones">
+    <Chapter id="zones" n={3} title={t.title} kicker={t.kicker} photo="site-zones" focus="52% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-x-8 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
         {t.cases.map(([title, text, severity]) => (
@@ -855,10 +867,10 @@ function AlertsChapter() {
   const all = useText(TEXT);
   const t = all.alerts;
   return (
-    <Chapter id="alerts" n={4} title={t.title} kicker={t.kicker} photo="alerts">
+    <Chapter id="alerts" n={4} title={t.title} kicker={t.kicker} photo="site-alerts" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.35fr_1fr] xl:items-start">
-        <Card media={<AutoVideo name="overview" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
+        <Card media={<AutoVideo name="site-overview" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
           {t.card}
         </Card>
         <figure className="reveal">
@@ -904,7 +916,7 @@ function AlertsChapter() {
 function RulesChapter() {
   const t = useText(TEXT).rules;
   return (
-    <Chapter id="rules" n={5} title={t.title} kicker={t.kicker} photo="rules">
+    <Chapter id="rules" n={5} title={t.title} kicker={t.kicker} photo="site-rules" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="mt-16 grid gap-10 xl:grid-cols-[1.35fr_1fr] xl:items-start">
         <Card media={<AutoVideo name="rules" label={t.videoLabel} />} title={t.cardTitle} link={[t.cardLink, "#faq"]}>
@@ -921,10 +933,10 @@ function ConsoleChapter() {
   const t = useText(TEXT).console;
   const { lang } = useLang();
   // screenshots of the console in the page's language
-  const shots = lang === "ar" ? "/screenshots/ar" : "/screenshots";
+  const shots = lang === "ar" ? "/screenshots/site/ar" : "/screenshots/site";
   const [active, setActive] = useState<TourKey>("overview");
   return (
-    <Chapter id="console" n={6} title={t.title} kicker={t.kicker} photo="console">
+    <Chapter id="console" n={6} title={t.title} kicker={t.kicker} photo="site-console" focus="50% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       <div className="reveal mt-14 flex flex-wrap gap-2" role="tablist" aria-label={t.tabsLabel}>
         {TOUR_KEYS.map((key) => (
@@ -969,7 +981,7 @@ const FLOW_ICONS = [Video, ScanEye, Cpu, BellRing];
 function EdgeChapter() {
   const t = useText(TEXT).edge;
   return (
-    <Chapter id="edge" n={7} title={t.title} kicker={t.kicker} photo="how">
+    <Chapter id="edge" n={7} title={t.title} kicker={t.kicker} photo="site-how" focus="45% 50%">
       <Lead title={t.leadTitle}>{t.lead}</Lead>
       {/* the four steps as one flow: a pulse travels along the line from the camera to the supervisor */}
       <div className="relative mt-16">
@@ -1087,7 +1099,7 @@ function Closing() {
   const t = useText(TEXT);
   return (
     <section className="relative z-10 h-[80svh] min-h-[520px] overflow-hidden bg-ink" data-surface="dark">
-      <Photo name="closing" className="absolute inset-0 h-full w-full object-cover" />
+      <Photo name="site-closing" focus="52% 50%" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30" aria-hidden />
       <div className="relative flex h-full flex-col justify-end px-5 pb-14 text-paper sm:px-8 lg:pe-12 lg:ps-[17rem]">
         <h2 className="max-w-4xl font-display text-[clamp(3rem,9vw,8rem)] leading-[0.88] font-semibold tracking-[-0.045em]">
@@ -1220,6 +1232,45 @@ function RulebookChapter() {
 }
 
 /** Measured results, each from a write-up in the project's documentation. */
+/** The film from the site visit: the real detector and rule engine on phone footage, played on request. */
+function SiteFilm() {
+  const { lang } = useLang();
+  const t = useText(TEXT).film;
+  const [initial, rest] = splitInitial(t.title, lang);
+  return (
+    <section id="film" className="relative z-10 scroll-mt-16 bg-ink text-paper" data-surface="dark">
+      <div className="px-5 py-24 sm:px-8 sm:py-32 lg:pe-12 lg:ps-[17rem]">
+        <div className="reveal max-w-3xl">
+          <h2 className="font-serif text-[2.6rem] leading-[1.05] tracking-tight sm:text-6xl">
+            <span
+              className={`me-[0.02em] inline-block align-[-0.08em] leading-none text-amber-400 italic ${
+                lang === "ar" ? "text-[1.15em]" : "text-[1.45em]"
+              }`}
+            >
+              {initial}
+            </span>
+            {rest}
+          </h2>
+          <p className="mt-6 text-lg leading-8 text-paper/70">{t.lead}</p>
+        </div>
+        <figure className="reveal mt-12 max-w-5xl">
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/edition/site-film.webp"
+            aria-label={t.title}
+            className="aspect-video w-full rounded-sm bg-black"
+          >
+            <source src="/edition/site-film-v4.mp4" type="video/mp4" />
+          </video>
+          <figcaption className="mt-3 font-serif text-base text-paper/55 italic">{t.caption}</figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
+
 function Results() {
   const t = useText(TEXT).results;
   return (
@@ -1240,18 +1291,6 @@ function Results() {
   );
 }
 
-const CREDITS = [
-  "Nicolas Beuret",
-  "Heri Susilo",
-  "Michelle Ding",
-  "Troy Mortier",
-  "Tsuyoshi Kozu",
-  "Glenov Brankovic",
-  "Jerry Wei",
-  "Centar MURID",
-  "Tunahan Kuzgun",
-];
-
 function Footer() {
   const t = useText(TEXT);
   return (
@@ -1266,7 +1305,7 @@ function Footer() {
           <OutLink href={REGS_URL} className="inline-flex items-center gap-1 text-paper/75 underline decoration-paper/25 underline-offset-2 hover:text-paper">
             {t.companionFooter} <ExternalLink className="h-3 w-3" aria-hidden />
           </OutLink>
-          <p>{t.credits(CREDITS.join(", "))}</p>
+          <p>{t.credits}</p>
         </div>
       </div>
     </footer>
@@ -1319,6 +1358,7 @@ export function Landing() {
         <ConsoleChapter />
         <EdgeChapter />
         <RulebookChapter />
+        <SiteFilm />
         <Results />
         <Faq />
         <Team />

@@ -289,8 +289,8 @@ function ControlRoom({ open, urgent }: { open: number | undefined; urgent: numbe
   return (
     <section className="relative -mx-4 -mt-8 overflow-hidden bg-ink text-paper sm:-mx-6 lg:-mx-10">
       <img
-        src="/edition/console-1200.webp"
-        srcSet="/edition/console-1200.webp 1200w, /edition/console-2400.webp 2400w"
+        src="/edition/site-console-1200.webp"
+        srcSet="/edition/site-console-1200.webp 1200w, /edition/site-console-2400.webp 2400w"
         sizes="(min-width: 1024px) calc(100vw - 16rem), 100vw"
         alt=""
         className="page-photo absolute inset-0 h-full w-full object-cover"

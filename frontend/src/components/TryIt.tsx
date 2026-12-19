@@ -19,7 +19,7 @@ const TEXT = bilingual(
     title: "Try it yourself",
     lead: "Pick a photo from a construction site. This is what SiteSentry sees in it, what it records, and what the supervisor gets.",
     pick: "Pick a photo",
-    scenes: { vest: "Formwork", hardhat: "Site entrance", machinery: "Earthworks" } as Record<string, string>,
+    scenes: { vest: "Ground floor", hardhat: "Foundations", machinery: "Earthworks" } as Record<string, string>,
     looking: "Looking…",
     steps: {
       seen: "1 · What the camera sees",
@@ -39,13 +39,13 @@ const TEXT = bilingual(
     reportNote: "Written here by the built-in template; on a site, the AI (Google Gemini) writes it from the same facts, and the template takes over if the AI is unavailable.",
     next: "Then the supervisor handles it in the console.",
     tour: "See the console",
-    credit: "Photos: Roboflow “Construction Site Safety” dataset (CC BY 4.0), test images the model never trained on. Boxes: SiteSentry’s own model.",
+    credit: "Photos: our own footage from a construction site, 6 December 2026, scenes the model never trained on. Boxes: SiteSentry’s own model.",
   },
   {
     title: "جرّبه بنفسك",
     lead: "اختر صورة من موقع بناء. هذا ما يراه SiteSentry فيها، وما يسجّله، وما يصل إلى المشرف.",
     pick: "اختر صورة",
-    scenes: { vest: "القوالب الخشبية", hardhat: "مدخل الموقع", machinery: "أعمال الحفر" },
+    scenes: { vest: "الطابق الأرضي", hardhat: "الأساسات", machinery: "أعمال الحفر" },
     looking: "جارٍ الفحص…",
     steps: {
       seen: "١ · ما تراه الكاميرا",
@@ -65,7 +65,7 @@ const TEXT = bilingual(
     reportNote: "كتبه هنا النموذج الثابت؛ وفي الموقع يكتبه الذكاء الاصطناعي (Google Gemini) من الحقائق نفسها، ويتولّى النموذج الثابت الكتابة إذا تعذّر الوصول إليه.",
     next: "ثم يتعامل المشرف معها في لوحة التحكم.",
     tour: "شاهد لوحة التحكم",
-    credit: "الصور: مجموعة بيانات Roboflow «Construction Site Safety» (CC BY 4.0)، صور اختبار لم يتدرب عليها النموذج. المربعات: نموذج SiteSentry نفسه.",
+    credit: "الصور: من تصويرنا في موقع بناء يوم 6 ديسمبر 2026، مشاهد لم يتدرب عليها النموذج. المربعات: نموذج SiteSentry نفسه.",
   },
 );
 
