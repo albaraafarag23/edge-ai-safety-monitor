@@ -74,6 +74,26 @@ export function Spinner({ label }: { label?: string }) {
   );
 }
 
+/** Grey rows in the shape of the list that is loading, so nothing jumps when it arrives. */
+export function ListSkeleton({ rows = 5 }: { rows?: number }) {
+  const t = useText(TEXT);
+  return (
+    <div role="status" className="divide-y divide-ink/[0.07]">
+      <span className="sr-only">{t.loading}</span>
+      {Array.from({ length: rows }, (_, n) => (
+        <div key={n} className="flex items-center gap-4 py-3" aria-hidden>
+          <span className="skeleton h-12 w-1 rounded-full" />
+          <span className="skeleton hidden h-[60px] w-20 rounded-lg sm:block" />
+          <span className="flex-1 space-y-2">
+            <span className="skeleton block h-4 w-2/5 rounded" />
+            <span className="skeleton block h-3 w-3/5 rounded" />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useText(TEXT);
   const message = error instanceof Error ? error.message : t.somethingWrong;

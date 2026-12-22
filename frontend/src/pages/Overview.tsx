@@ -7,7 +7,7 @@ import { keys, useCameras, useIncidents, useSetStatus, useStats } from "../api/q
 import type { Incident, IncidentStatus } from "../api/types";
 import { CameraFeed } from "../components/CameraFeed";
 import { splitInitial } from "../components/edition";
-import { Card, EmptyState, ErrorState, Spinner, StatusBadge } from "../components/ui";
+import { Card, EmptyState, ErrorState, ListSkeleton, Spinner, StatusBadge } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { SEVERITY_STYLES, timeAgo } from "../lib/format";
 import { bilingual, LOCALES, plural, useLang, useText, type Lang } from "../lib/i18n";
@@ -404,7 +404,7 @@ function TaskCard({ group, canHandle }: { group: Group; canHandle: boolean }) {
   const link = `/app/incidents/${i.event_id}`;
 
   return (
-    <li className="flex h-full flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-ink/[0.08] sm:flex-row">
+    <li className="lift flex h-full flex-col gap-4 rounded-2xl bg-white p-4 ring-1 ring-ink/[0.08] sm:flex-row">
       <Link to={link} className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-ink/10 sm:w-40" tabIndex={-1} aria-hidden>
         {thumb && (
           <img src={thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover"
@@ -580,7 +580,7 @@ export function Overview() {
         action={<Link to="/app/incidents" className="text-sm font-medium text-amber-700 hover:underline">{t.viewAll}</Link>}
       >
         {latest.isPending ? (
-          <Spinner />
+          <ListSkeleton rows={4} />
         ) : latest.isError ? (
           <ErrorState error={latest.error} />
         ) : latest.data.items.length ? (

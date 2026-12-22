@@ -4,7 +4,7 @@ import { useFilterOptions, useIncidents } from "../api/queries";
 import type { Incident } from "../api/types";
 import { IncidentList } from "../components/IncidentTable";
 import { PageHeader } from "../components/Layout";
-import { Card, EmptyState, ErrorState, Spinner } from "../components/ui";
+import { Card, EmptyState, ErrorState, ListSkeleton } from "../components/ui";
 import { bilingual, currentLang, plural, useText } from "../lib/i18n";
 import { eventTypeLabel, severityLabel } from "../lib/terms";
 
@@ -169,12 +169,12 @@ export function Incidents() {
         )}
 
         {incidents.isPending ? (
-          <Spinner />
+          <ListSkeleton rows={8} />
         ) : incidents.isError ? (
           <ErrorState error={incidents.error} onRetry={() => incidents.refetch()} />
         ) : incidents.data.items.length ? (
           <>
-            <div className={incidents.isPlaceholderData ? "opacity-60" : ""}>
+            <div className={`transition-opacity ${incidents.isPlaceholderData ? "opacity-60" : ""}`}>
               <IncidentList incidents={incidents.data.items} />
             </div>
             <nav className="mt-4 flex items-center justify-between text-sm text-slate-600" aria-label={t.pagination}>

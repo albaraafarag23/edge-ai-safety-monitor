@@ -1,25 +1,12 @@
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AppShell } from "./components/Layout";
 import { RequireAuth } from "./lib/auth";
+import {
+  Account, Analytics, Cameras, IncidentDetail, Incidents, Login, NotFound, Notifications, Overview, People, Rules, Users,
+} from "./lib/pages";
 import { CONSOLE_URL, IS_STATIC_SITE } from "./lib/site";
 import { Landing } from "./pages/Landing";
-
-// Console pages load when they are first opened, so the product page (most visitors) downloads only itself.
-const page = <K extends string>(name: K, load: () => Promise<Record<K, () => ReactNode>>) =>
-  lazy(() => load().then((m) => ({ default: m[name] })));
-const Account = page("Account", () => import("./pages/Account"));
-const Analytics = page("Analytics", () => import("./pages/Analytics"));
-const Cameras = page("Cameras", () => import("./pages/Cameras"));
-const People = page("People", () => import("./pages/People"));
-const IncidentDetail = page("IncidentDetail", () => import("./pages/IncidentDetail"));
-const Incidents = page("Incidents", () => import("./pages/Incidents"));
-const Login = page("Login", () => import("./pages/Login"));
-const NotFound = page("NotFound", () => import("./pages/NotFound"));
-const Notifications = page("Notifications", () => import("./pages/Notifications"));
-const Overview = page("Overview", () => import("./pages/Overview"));
-const Rules = page("Rules", () => import("./pages/Rules"));
-const Users = page("Users", () => import("./pages/Users"));
 
 /** While a page's code arrives (a fraction of a second): the paper background, no flash of anything else. */
 function Loading({ children }: { children: ReactNode }) {

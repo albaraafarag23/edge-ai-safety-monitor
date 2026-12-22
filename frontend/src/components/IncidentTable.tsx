@@ -34,7 +34,7 @@ function Row({ incident: i, canHandle }: { incident: Incident; canHandle: boolea
   const next = i.status === "open" ? "acknowledged" : i.status === "acknowledged" ? "resolved" : null;
 
   return (
-    <li className="flex items-center gap-4 py-3">
+    <li className="flex items-center gap-3 py-3 sm:gap-4">
       <span className={`h-12 w-1 shrink-0 rounded-full ${SEVERITY_STYLES[i.severity]?.bar ?? "bg-ink/30"}`} aria-hidden />
       <Link to={`/app/incidents/${i.event_id}`} className="group flex min-w-0 flex-1 items-center gap-4">
         <span className="relative hidden aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-lg bg-ink/10 sm:block">
@@ -44,22 +44,22 @@ function Row({ incident: i, canHandle }: { incident: Incident; canHandle: boolea
           )}
         </span>
         <span className="min-w-0">
-          <span className="block truncate font-display font-semibold text-ink group-hover:text-amber-700">{incidentTitle(i)}</span>
+          <span className="line-clamp-2 font-display leading-snug font-semibold text-ink transition-colors group-hover:text-amber-700 sm:line-clamp-1">{incidentTitle(i)}</span>
           <span className="block truncate text-sm text-ink/65" title={formatDateTime(i.received_at)}>
             {joinParts([severityLabel(i.severity), plugin.location(i.location, i.metadata.zone_id) ?? i.camera_id, timeAgo(i.received_at), by])}
           </span>
         </span>
       </Link>
-      <StatusBadge status={i.status} />
+      <span className={canHandle && next ? "hidden sm:block" : ""}><StatusBadge status={i.status} /></span>
       {canHandle && next && (
         <button
           disabled={setStatus.isPending}
           onClick={() => setStatus.mutate({ status: next })}
-          className={`hidden shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold disabled:opacity-50 sm:inline-flex ${
+          className={`inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-semibold whitespace-nowrap disabled:opacity-50 sm:min-h-0 sm:py-1.5 ${
             next === "acknowledged" ? "bg-ink text-paper hover:bg-ink/85" : "text-ink ring-1 ring-ink/20 hover:bg-paper"
           }`}
         >
-          {next === "acknowledged" ? <Hand className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+          {next === "acknowledged" ? <Hand className="hidden h-4 w-4 sm:block" /> : <Check className="hidden h-4 w-4 sm:block" />}
           {next === "acknowledged" ? t.onIt : t.done}
         </button>
       )}

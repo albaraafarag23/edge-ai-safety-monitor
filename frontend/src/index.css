@@ -173,3 +173,27 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .feed-in, .radar { animation: none; }
 }
+
+/* Console: small, quick motion so changes are easy to follow. Nothing waits for an animation to end, and people
+   who ask their device for less motion get none. */
+@keyframes page-in { from { opacity: 0; } }
+.page-in { animation: page-in 0.22s ease-out; }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+.pop-in { animation: pop-in 0.16s ease-out; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px); } }
+.toast-in { animation: toast-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@keyframes skeleton { 50% { opacity: 0.45; } }
+.skeleton { background-color: rgb(21 19 15 / 0.09); animation: skeleton 1.4s ease-in-out infinite; }
+.lift { transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }
+@media (hover: hover) {
+  .lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -14px rgb(21 19 15 / 0.35); }
+}
+button, a { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled) { cursor: pointer; transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.1s; }
+button:not(:disabled):active { transform: scale(0.97); }
+:focus-visible { outline: 2px solid #d97706; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .page-in, .pop-in, .toast-in, .skeleton { animation: none; }
+  .lift, button:not(:disabled) { transition: none; }
+  .lift:hover, button:not(:disabled):active { transform: none; }
+}
