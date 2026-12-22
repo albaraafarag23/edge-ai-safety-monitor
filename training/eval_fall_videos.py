@@ -12,7 +12,6 @@ happened. Writes outputs/eval/fall_videos_<plugin>.json.
 """
 import argparse
 import csv
-import io
 import json
 import sys
 import zipfile
@@ -69,7 +68,6 @@ def main():
     a = ap.parse_args()
     plugin = load_plugin(a.plugins_dir, a.plugin)
     specs = model_specs(plugin)
-    main_spec = specs[0]
     fall_spec = next((s for s in specs[1:] if s.get("fall")), None)
     pose_spec = next((s for s in specs[1:] if s.get("pose")), None)   # the old way: a pose model
     spec = fall_spec or pose_spec

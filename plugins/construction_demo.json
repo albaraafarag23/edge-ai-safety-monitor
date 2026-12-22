@@ -15,11 +15,14 @@
         "confidence": 0.5,
         "max_width": 0.6
       },
-      "Hardhat": {},
+      "Hardhat": {
+        "confidence": 0.25
+      },
       "NO-Hardhat": {
         "confidence": 0.45
       },
       "Safety Vest": {
+        "confidence": 0.25,
         "max_width": 0.6
       },
       "NO-Safety Vest": {

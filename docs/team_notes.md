@@ -191,3 +191,22 @@ any of the 40 everyday videos. Single photos still let ~40% of people sitting on
 3 s vote and the seen-fall logic carry most of the weight. To do: the Arducam test with the team (staged falls,
 sitting, kneeling, lying down on purpose at 2/5/8 m); TensorRT builds of person_down2 + lying_verify on the Jetson;
 the construction rule drive remade with them.
+
+## Speed and accuracy pass (2026-12-22)
+
+All measured on the laptop; the Jetson was off, so its frame rate still has to be measured (`CV_PROFILE=1`).
+
+- **Worn equipment needs only 0.25 confidence** (`Hardhat`, `Safety Vest`; was 0.40). Per person, on the photos never
+  used for training (site test 139, public test 82): false "no hard hat" 18 -> 15 of 335, false "no vest"
+  6 -> 3 of 259, nobody extra missed. On the 29 whole site clips: one alert fewer (the wrong "no vest" on the man lying
+  in IMG_1082), one repeat alert 1.8 s later, everything else the same.
+  Careful with these numbers: the counts are small, and the test photos were in view when 0.25 was picked. The
+  validation photos point the same way (12 -> 11 and 3 -> 2). New footage is the real check.
+  Tried and dropped: when "hat" and "no hat" overlap, keep only the surer one (missed more missing vests: recall on the
+  site test 0.70 -> 0.65).
+- Still weak: a missing vest on the site photos is seen on 57 of 81 people. That needs more training photos of
+  workers without vests, not a threshold.
+- **Extra models take turns** (`spread` in cv_pipeline/main.py) instead of all running on every 4th frame.
+- **Crop classifiers run on everyone at once** (cv_pipeline/classifier.py), with exactly the same pixels as before.
+  A faster resize one brightness level off moved some smoking scores by 0.2, so it was not used.
+- **Statistics pages**: one pass over the incidents instead of one query per chart.

@@ -1,11 +1,11 @@
 """Head-and-upper-body crops of detected people, for classifiers that look at one person at a time
-(the smoking-act model). Same crop as the training data: keep in step with training/build_smoking_crops.py.
+(the smoking-act model). The training scripts import these too, so a model always sees the crop it was trained on.
 """
 import cv2
 import numpy as np
 
 
-def upper_body_box(person, img_w, img_h, pad=0.1):
+def upper_body_box(person, pad=0.1):
     """Head and upper body of a person box (x1, y1, x2, y2), padded and made square. May extend past the image.
 
     Standing person (tall box): the top half. Half-body or close-up: most or all of the box.

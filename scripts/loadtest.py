@@ -7,7 +7,7 @@ plus W people watching the live camera. Prints throughput, latency percentiles a
 Use a test copy or a quiet moment: it signs in once and only reads. One Python process can only drive ~25
 people before it becomes the bottleneck itself, so run several at once for more (docs/deploy.md).
 Results 2026-11-15: docs/deploy.md, "Load test"."""
-import asyncio, statistics, sys, time, random, json
+import asyncio, sys, time, random
 import httpx, websockets
 
 BASE, EMAIL, PW = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -32,7 +32,7 @@ async def user(client, stop):
             try:
                 r = await client.get(BASE + path, timeout=30)
                 ok = r.status_code < 400
-            except Exception as e:
+            except Exception:
                 ok = False
             dt = (time.perf_counter() - t) * 1000
             results.setdefault(norm(path), []).append(dt)
@@ -50,7 +50,7 @@ async def viewer(token, stop, counts):
                 except asyncio.TimeoutError:
                     continue
                 counts.append(time.time()); await ws.send("1")
-    except Exception as e:
+    except Exception:
         errors["live (websocket)"] = errors.get("live (websocket)", 0) + 1
 
 async def main():

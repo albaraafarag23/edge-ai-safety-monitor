@@ -1,7 +1,7 @@
 # pass 1: per clip, track people (pose model) on every frame; at 2 fps save the frame + PPE detections
 import os as _os
 ROOT=_os.path.abspath(_os.path.join(_os.path.dirname(__file__),'..','..'))
-import cv2, json, glob, os, sys
+import cv2, json, glob, os
 from ultralytics import YOLO
 R=ROOT+''; D=R+'/data/site_footage_2026-12-06'
 os.makedirs(D+'/frames',exist_ok=True); os.makedirs(D+'/raw',exist_ok=True)

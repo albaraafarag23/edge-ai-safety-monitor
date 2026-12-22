@@ -31,6 +31,11 @@ step "Posture tests (person down, sleeping) + every plugin loads in test mode"
 (cd cv_pipeline && python3 test_posture.py | tail -1)
 (cd cv_pipeline && python3 test_falls.py | tail -1)
 
+step "Detector tests (what each frame's detections become, crops, turns of the extra models)"
+# needs numpy, OpenCV, Pillow and redis; with ultralytics too it checks the crops pixel for pixel
+CV_PY=${CV_PYTHON:-$([ -x "$HOME/yoloenv/bin/python" ] && echo "$HOME/yoloenv/bin/python" || echo python3)}
+(cd cv_pipeline && "$CV_PY" test_detector.py | tail -1)
+
 step "Portal tests (passkeys, approvals, roles, security log)"
 # PORTAL_PYTHON: a Python with portal/requirements.txt + pytest + httpx (else a throwaway venv is made once)
 PORTAL_PY=${PORTAL_PYTHON:-}

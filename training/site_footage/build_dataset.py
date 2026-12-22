@@ -1,6 +1,6 @@
 import os as _os
 ROOT=_os.path.abspath(_os.path.join(_os.path.dirname(__file__),'..','..'))
-import json,os,shutil,collections,sys
+import json,os,shutil,collections
 
 D=ROOT+'/data/site_footage_2026-12-06'; RV=os.environ.get('REVIEW_DIR','outputs/dataset_checks/site_2026-12-06')
 NAMES=['Hardhat','Mask','NO-Hardhat','NO-Mask','NO-Safety Vest','Person','Safety Cone','Safety Vest','machinery','vehicle']; CID={n:i for i,n in enumerate(NAMES)}

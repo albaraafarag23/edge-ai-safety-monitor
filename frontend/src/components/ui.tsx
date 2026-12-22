@@ -1,5 +1,5 @@
 import { ApiError } from "../api/client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import type { IncidentStatus, Severity } from "../api/types";
 import { SEVERITY_STYLES, STATUS_STYLES } from "../lib/format";
 import { bilingual, useLang, useText } from "../lib/i18n";
@@ -61,56 +61,6 @@ export function Card({ title, action, children, className = "" }: {
       )}
       <div className="p-5">{children}</div>
     </section>
-  );
-}
-
-/** Counts up to a new value (e.g. when a new incident arrives); no animation with reduced motion. */
-export function CountUp({ value, ms = 700 }: { value: number; ms?: number }) {
-  const [shown, setShown] = useState(value);
-  const from = useRef(value);
-  useEffect(() => {
-    const start = from.current;
-    if (start === value || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      from.current = value;
-      setShown(value);
-      return;
-    }
-    const t0 = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const k = Math.min(1, (now - t0) / ms);
-      const eased = 1 - Math.pow(1 - k, 3);
-      setShown(Math.round(start + (value - start) * eased));
-      if (k < 1) frame = requestAnimationFrame(step);
-      else from.current = value;
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      from.current = value;
-    };
-  }, [value, ms]);
-  return <>{shown}</>;
-}
-
-/** A big editorial number with a coloured rule on top. */
-export function StatCard({ label, value, hint, accent = "bg-ink" }: {
-  label: string;
-  value: ReactNode;
-  hint?: string;
-  accent?: string;
-}) {
-  return (
-    <div className="relative pt-5">
-      <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden />
-      <p className="font-serif text-xl text-ink/60 italic">{label}</p>
-      <p
-        className={`mt-1 font-display leading-none font-semibold tracking-[-0.04em] text-ink tabular-nums ${
-          typeof value === "number" ? "text-6xl sm:text-7xl" : "text-4xl sm:text-5xl"
-        }`}
-      >
-        {typeof value === "number" ? <CountUp value={value} /> : value}
-      </p>
-      {hint && <p className="mt-2 text-xs text-ink/40">{hint}</p>}
-    </div>
   );
 }
 

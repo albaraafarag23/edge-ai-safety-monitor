@@ -121,7 +121,6 @@ export const setPluginWords = (t: PluginTranslation | undefined) => {
 export const itemLabel = (item: string) => (ar() && (pluginWords.items?.[item] || ITEM_AR[item])) || humanizeItem(item);
 /** A detector class name as shown to people (the model's own name in English). */
 export const classLabel = (name: string) => (ar() && (pluginWords.classes?.[name] || CLASS_AR[name])) || name;
-export const notSpecified = () => (ar() ? "غير محدد" : "Not specified");
 
 /**
  * Rule and zone names in the current language, from the plugin's translations (served with GET /rules).

@@ -297,7 +297,6 @@ def test_boxes(loop):
         from models import Box, Session as S
         # an overseer and a company with a site, a manager and a supervisor elsewhere
         async with SessionLocal() as s:
-            from sqlalchemy import select
             from webauthn.helpers import generate_user_handle
             boss = User(email="boss2@example.com", name="Boss", role="overseer", handle=generate_user_handle())
             s.add(boss)

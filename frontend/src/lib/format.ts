@@ -28,10 +28,6 @@ export function formatDateTime(iso: string | null | undefined): string {
     : d.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "medium" });
 }
 
-export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
-}
-
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86_400],
   ["hour", 3_600],

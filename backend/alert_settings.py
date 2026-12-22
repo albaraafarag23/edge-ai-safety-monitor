@@ -24,7 +24,6 @@ from models import SessionLocal, User
 
 KEY = "notify:recipients"
 RESYNC_S = 30
-LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "OFF")
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
 
 router = APIRouter(prefix="/auth/alerts", tags=["account"])

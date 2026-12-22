@@ -98,7 +98,7 @@ class Camera:
         self.wait_ms = 0.0     # latest: how long the newest camera buffer waited before it was read
         self._damaged, self._damaged_logged = 0, 0.0
         self._damaged_since = time.monotonic()
-        self._lock = threading.Condition()
+        self._lock = threading.Lock()
         self._wake = wake    # set on every new frame: one detector loop can wait on several cameras
         threading.Thread(target=self._read_loop, daemon=True, name=f"camera-{self.name}").start()
 
@@ -158,9 +158,7 @@ class Camera:
             self._damaged, self._damaged_logged, self._damaged_since = 0, now, now
 
     def _end(self):
-        with self._lock:
-            self._ended = True
-            self._lock.notify_all()
+        self._ended = True
         if self._wake:
             self._wake.set()
 
@@ -193,7 +191,6 @@ class Camera:
                 with self._lock:
                     self._count += 1
                     self._frame = Frame(frame, self.scale, raw, self._count, time.time())
-                    self._lock.notify_all()
                 if self._wake:
                     self._wake.set()
                 continue
@@ -220,17 +217,6 @@ class Camera:
     def ended(self) -> bool:
         """True once a video file has played to its end (cameras and streams never end)."""
         return self._ended
-
-    def frames(self):
-        """Yields each new frame once (the newest one: frames that arrive while the detector is busy are skipped)."""
-        last = 0
-        while True:
-            with self._lock:
-                self._lock.wait_for(lambda: self._count != last or self._ended)
-                if self._count == last:
-                    return
-                frame, last = self._frame, self._count
-            yield frame
 
     @property
     def frame_size(self) -> tuple[int, int]:

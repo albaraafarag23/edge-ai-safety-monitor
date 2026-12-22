@@ -1,8 +1,8 @@
 """Graduation video renderer: paper cards + site footage with the real detector/rule-engine replay drawn on top."""
 import os as _os
 ROOT=_os.path.abspath(_os.path.join(_os.path.dirname(__file__),'..','..'))
-import json, subprocess, sys, os, math, numpy as np, cv2
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import json, subprocess, sys, os, numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
 R=ROOT+''; P=R+'/data/site_footage_2026-12-06/proxy'; F=os.environ.get('FONTS_DIR','outputs/presentation_video/fonts/')
 FF=os.environ.get('FFMPEG','ffmpeg')
 CFG=json.load(open(sys.argv[1])); OUT=sys.argv[2]; REPLAY=CFG['replay_dir']; PREVIEW=len(sys.argv)>3 and sys.argv[3]=='preview'

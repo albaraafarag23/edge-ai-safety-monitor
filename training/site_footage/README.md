@@ -19,7 +19,7 @@ ffmpeg needs `zscale` + `tonemap` (the static build from `pip install imageio-ff
         --model models/construction_ppe.pt --epochs 25 --imgsz 960 --batch 8 --patience 10
     python training/eval.py <weights> data/site_footage_2026-12-06/yolo/data.yaml --imgsz 960 --name <name>
     # 7. whole system offline (same detector functions + RuleEngine; zone rules off: placeholder polygons)
-    cd cv_pipeline && python ../training/site_footage/replay.py ../data/site_footage_2026-12-06/proxy/IMG_1077.mp4 out.json [--model ...]
+    python training/site_footage/replay.py outputs/eval/<name> data/site_footage_2026-12-06/proxy/*.mp4 [--model ...]
     # 8. presentation video (Instrument Serif + Inter Tight TTFs in outputs/presentation_video/fonts/)
     python training/site_footage/render.py training/site_footage/edit.json outputs/presentation_video/video_noaudio.mp4
     python training/site_footage/audio.py outputs/presentation_video/video_noaudio.mp4 outputs/presentation_video/SiteSentry_graduation_video.mp4

@@ -24,7 +24,7 @@ import digest
 import plugin_source
 import notify
 import outbox
-from report import (email_names, GEMINI_MODEL, LANGUAGES, MODEL, approved_actions, arabic_names, generate_from_template,
+from report import (email_names, GEMINI_MODEL, LANGUAGES, MODEL, approved_actions, generate_from_template,
                     misspelt_names,
                     generate_with_claude, generate_with_gemini, missing_sections, rule_regulations,
                     with_regulations)

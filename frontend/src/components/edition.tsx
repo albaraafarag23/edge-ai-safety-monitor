@@ -29,6 +29,7 @@ export function Photo({ name, className = "", alt = "", eager = false, focus }: 
       sizes="100vw"
       alt={alt}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       decoding="async"
       className={className}
       style={focus ? { objectPosition: focus } : undefined}

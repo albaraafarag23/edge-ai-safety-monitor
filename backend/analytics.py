@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import Integer, case, cast, func, select, text
+from sqlalchemy import Integer, case, cast, func, select, text, tuple_
 
 import readcache
 from models import Incident, SessionLocal, iso
@@ -12,6 +12,24 @@ from models import Incident, SessionLocal, iso
 router = APIRouter(tags=["analytics"])
 
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
+
+
+async def grouped_counts(session, source, groups: dict[str, tuple], where=None) -> dict[str, list[tuple]]:
+    """Counts `source`'s rows by several groupings in one pass over the table, instead of one query per grouping.
+    groups: name -> columns. Returns name -> [(column values..., count), ...]."""
+    columns = [c for cols in groups.values() for c in cols]
+    # GROUPING(c) is 0 in the rows that are grouped by c: which grouping a result row belongs to
+    marks = [func.grouping(cols[0]) for cols in groups.values()]
+    query = select(*marks, func.count(), *columns).select_from(source).group_by(
+        func.grouping_sets(*(tuple_(*cols) for cols in groups.values())))
+    if where is not None:
+        query = query.where(where)
+    found = {name: [] for name in groups}
+    for row in (await session.execute(query)).all():
+        name = list(groups)[row[:len(groups)].index(0)]
+        first = len(groups) + 1 + next(k for k, c in enumerate(columns) if c is groups[name][0])
+        found[name].append((*row[first:first + len(groups[name])], row[len(groups)]))
+    return found
 
 
 @router.get("/analytics")
@@ -24,34 +42,23 @@ async def analytics(days: int = Query(30, ge=1, le=365), tz: str = Query("UTC", 
 
 
 async def _analytics(days: int, tz: str):
-
     now = datetime.utcnow()
     since = now - timedelta(days=days)
     recent = Incident.created_at >= since
     # created_at is naive UTC; this gives the same moment as local wall-clock time in `tz`
-    local = func.timezone(tz, func.timezone("UTC", Incident.created_at))
+    local = select(func.timezone(tz, func.timezone("UTC", Incident.created_at)).label("at"),
+                   Incident.severity, Incident.event_type, Incident.camera_id, Incident.status,
+                   case((Incident.location == "NOT SPECIFIED", "No zone"), else_=Incident.location).label("zone")
+                   ).where(recent).offset(0).subquery()   # OFFSET 0: work out each row's local time only once
+    i = local.c
+    groups = {
+        "day": (func.date(i.at), i.severity),
+        "hour": (cast(func.extract("isodow", i.at), Integer), cast(func.extract("hour", i.at), Integer)),   # 1 = Monday
+        "zone": (i.zone,), "type": (i.event_type,), "camera": (i.camera_id,), "status": (i.status,),
+    }
 
     async with SessionLocal() as session:
-        async def rows(*columns, where=recent, group=None, order=None):
-            q = select(*columns).where(where)
-            if group is not None:
-                q = q.group_by(*group)
-            if order is not None:
-                q = q.order_by(*order)
-            return (await session.execute(q)).all()
-
-        day = func.date(local)
-        by_day_raw = await rows(day, Incident.severity, func.count(), group=[day, Incident.severity], order=[day])
-
-        dow = cast(func.extract("isodow", local), Integer)   # 1 = Monday … 7 = Sunday
-        hour = cast(func.extract("hour", local), Integer)
-        heat = await rows(dow, hour, func.count(), group=[dow, hour])
-
-        zone = case((Incident.location == "NOT SPECIFIED", "No zone"), else_=Incident.location)
-        by_zone = await rows(zone, func.count(), group=[zone], order=[func.count().desc()])
-        by_type = await rows(Incident.event_type, func.count(), group=[Incident.event_type], order=[func.count().desc()])
-        by_camera = await rows(Incident.camera_id, func.count(), group=[Incident.camera_id], order=[func.count().desc()])
-        by_status = dict(await rows(Incident.status, func.count(), group=[Incident.status]))
+        counts = await grouped_counts(session, local, groups)
 
         # which PPE item was missing, from metadata.missing_equipment (a JSON list)
         missing = (await session.execute(text("""
@@ -69,7 +76,8 @@ async def _analytics(days: int, tz: str):
             FROM incidents,
                 jsonb_array_elements(CASE WHEN jsonb_typeof(metadata->'violators') = 'array'
                                           THEN metadata->'violators' ELSE '[]'::jsonb END) AS v
-            WHERE created_at >= :since AND v->>'person_id' IS NOT NULL
+            WHERE created_at >= :since AND metadata->'violators' <> '[]'::jsonb   -- index ix_incidents_violators
+              AND v->>'person_id' IS NOT NULL
               AND coalesce(v->>'counted', 'true') = 'true'   -- a long violation is counted once (v2.10)
             GROUP BY v->>'person_id', event_type"""), {"since": since})).all()
 
@@ -84,7 +92,7 @@ async def _analytics(days: int, tz: str):
             .where(Incident.created_at >= since - timedelta(days=days), Incident.created_at < since))
 
     by_day: dict[str, dict] = {}
-    for d, severity, count in by_day_raw:
+    for d, severity, count in counts["day"]:
         entry = by_day.setdefault(d.isoformat(), {s: 0 for s in SEVERITIES})
         entry[severity] = entry.get(severity, 0) + count
 
@@ -101,14 +109,16 @@ async def _analytics(days: int, tz: str):
         p["by_type"].sort(key=lambda t: -t["count"])
         p["last_at"] = iso(p["last_at"])
 
-    total = sum(c for _, c in by_type)
+    by_zone, by_type, by_camera = (sorted(counts[k], key=lambda r: -r[1]) for k in ("zone", "type", "camera"))
+    by_status = dict(counts["status"])
+    total = sum(by_status.values())
     return {
         "days": days,
         "tz": tz,
         "total": total,
         "previous_total": previous_total,
         "by_day": [{"day": d, **counts} for d, counts in sorted(by_day.items())],
-        "heatmap": [{"weekday": w, "hour": h, "count": c} for w, h, c in heat],
+        "heatmap": [{"weekday": w, "hour": h, "count": c} for w, h, c in counts["hour"]],
         "by_zone": [{"key": k, "count": c} for k, c in by_zone],
         "by_type": [{"key": k, "count": c} for k, c in by_type],
         "by_camera": [{"key": k, "count": c} for k, c in by_camera],

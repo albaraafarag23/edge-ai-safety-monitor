@@ -37,6 +37,7 @@ import hashlib
 import json
 import math
 import random
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -44,6 +45,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cv_pipeline"))
+from person_crops import cut, upper_body_box  # noqa: E402  (the live detector's own crop)
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 CROP_SIZE = 256
@@ -77,20 +81,6 @@ SOURCES = [
 # smk_pipe_newsmoke is industrial pipes and smoke, not smoking pipes.
 
 
-def upper_body_box(person, img_w, img_h, pad=0.1):
-    """Head and upper body of a person box (x1, y1, x2, y2), padded and made square. May extend past the image.
-
-    Standing person (tall box): the top half. Half-body or close-up: most or all of the box. The live detector
-    must cut the same region from its Person boxes, so keep this in step with cv_pipeline.
-    """
-    x1, y1, x2, y2 = person
-    w, h = x2 - x1, y2 - y1
-    h = min(h, max(0.5 * h, 1.2 * w))
-    side = max(w, h) * (1 + 2 * pad)
-    cx, cy = (x1 + x2) / 2, y1 + h / 2
-    return cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2
-
-
 def mouth_of(kpts, conf, min_conf=0.5):
     """(mouth point, face width) from COCO pose points (0 nose, 1-2 eyes, 3-4 ears), or None.
 
@@ -116,17 +106,6 @@ def mouth_of(kpts, conf, min_conf=0.5):
 def gap_to_box(p, box):
     """Distance from a point to a box (0 inside)."""
     return math.hypot(max(box[0] - p[0], 0, p[0] - box[2]), max(box[1] - p[1], 0, p[1] - box[3]))
-
-
-def cut(img, box, size=CROP_SIZE):
-    """Crop a box that may extend past the image, filling the outside with grey (114, as YOLO letterboxing)."""
-    x1, y1, x2, y2 = (int(round(v)) for v in box)
-    h, w = img.shape[:2]
-    out = np.full((y2 - y1, x2 - x1, 3), 114, np.uint8)
-    sx1, sy1, sx2, sy2 = max(x1, 0), max(y1, 0), min(x2, w), min(y2, h)
-    if sx2 > sx1 and sy2 > sy1:
-        out[sy1 - y1:sy2 - y1, sx1 - x1:sx2 - x1] = img[sy1:sy2, sx1:sx2]
-    return cv2.resize(out, (size, size), interpolation=cv2.INTER_AREA)
 
 
 def ioa(obj, region):
@@ -310,7 +289,7 @@ def main():
                 people = [p for p in people if p["box"][3] - p["box"][1] >= args.min_person]
                 entries, why = [], Counter()  # entry: (label, type, region, person conf, mouth distance)
                 if kind == "css":
-                    entries = [("not_smoking", ptype, upper_body_box(p["box"], w, h), 1.0, None) for p in people]
+                    entries = [("not_smoking", ptype, upper_body_box(p["box"]), 1.0, None) for p in people]
                 elif kind in ("cls", "stanford"):
                     if kind == "stanford":
                         ref = stanford_box(folder, path)
@@ -327,14 +306,14 @@ def main():
                         if label == "unsure" and pick["mouth"] is None:
                             why["smoking photo, face not visible or not upright"] += 1
                         else:
-                            entries.append((label, ptype, upper_body_box(pick["box"], w, h), pick["conf"], None))
+                            entries.append((label, ptype, upper_body_box(pick["box"]), pick["conf"], None))
                 else:
                     lab = yolo_boxes(label_of(path), w, h)
                     objs = [(TYPE_OF[names[c]], b) for c, b in lab if names[c] in TYPE_OF]
                     smoke = [b for c, b in lab if names[c] in SMOKE]
                     if not people:
                         why["no person found (object close-up or product photo)"] += 1
-                    regions = [upper_body_box(p["box"], w, h) for p in people]
+                    regions = [upper_body_box(p["box"]) for p in people]
                     owner = defaultdict(list)
                     for t, ob in objs:
                         if not regions:
@@ -405,7 +384,7 @@ def main():
     # Write crops; exact-duplicate crops are kept once. Unsure crops go to <out>/unsure/ (not a split).
     counts = Counter()
     for i, r in enumerate(kept):
-        crop = cut(cv2.imread(r["src_image"]), r["box"])
+        crop = cut(cv2.imread(r["src_image"]), r["box"], CROP_SIZE)
         hsh = dhash(crop)
         if hsh in hashes:
             skipped["duplicate crop"] += 1

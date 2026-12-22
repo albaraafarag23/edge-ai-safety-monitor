@@ -22,6 +22,8 @@ import cv2
 import numpy as np
 import redis
 
+from tracker import iou
+
 BUFFER_SECONDS = 12
 BUFFER_FPS = 10        # frames kept per second for incident clips (camera may run faster)
 # pictures per second for the console's live view (each one JPEG-encoded, ~6 ms on the Jetson's CPU)
@@ -63,15 +65,6 @@ MISSING_LABELS = {"hard_hat": "no hard hat", "safety_vest": "no vest"}
 ALERT_COLOR = (0, 0, 255)
 
 
-def _overlap(a, b) -> float:
-    """How much two boxes are the same box (intersection over union, 0-1)."""
-    w = min(a[2], b[2]) - max(a[0], b[0])
-    h = min(a[3], b[3]) - max(a[1], b[1])
-    if w <= 0 or h <= 0:
-        return 0.0
-    return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h)
-
-
 def lacking(missing: dict | None, track_id, bbox) -> list:
     """What this person lacks, from the rule engine's {track_id: {"items", "bbox"}}: by their track number, or,
     when that has just changed (it does when someone is very close to the camera), by the box in the same place."""
@@ -80,8 +73,8 @@ def lacking(missing: dict | None, track_id, bbox) -> list:
     mine = missing.get(str(track_id))
     if mine is None:
         mine = max((m for m in missing.values() if isinstance(m, dict) and m.get("bbox")),
-                   key=lambda m: _overlap(m["bbox"], bbox), default=None)
-        if mine is None or _overlap(mine["bbox"], bbox) < 0.5:
+                   key=lambda m: iou(m["bbox"], bbox), default=None)
+        if mine is None or iou(mine["bbox"], bbox) < 0.5:
             return []
     return (mine.get("items") if isinstance(mine, dict) else mine) or []
 

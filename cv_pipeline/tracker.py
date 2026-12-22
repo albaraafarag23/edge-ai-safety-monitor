@@ -8,6 +8,7 @@ MIN_IOU = 0.2
 
 
 def iou(a, b) -> float:
+    """How much two boxes [x1, y1, x2, y2] are the same box: intersection over union, 0-1."""
     w = min(a[2], b[2]) - max(a[0], b[0])
     h = min(a[3], b[3]) - max(a[1], b[1])
     if w <= 0 or h <= 0:

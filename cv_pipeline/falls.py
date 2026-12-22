@@ -14,6 +14,8 @@ Times come from the caller (the frame's time), so the logic is the same live and
 """
 from collections import deque
 
+from tracker import iou
+
 VOTE_WINDOW_S = 3.0
 MIN_CHECKS = 3
 VOTE_SHARE = 0.6
@@ -36,13 +38,6 @@ def pad_cut(image, box, pad: float = PAD):
     x2, y2 = min(W, int(box[2] + pad * bw)), min(H, int(box[3] + pad * bh))
     patch = image[y1:y2, x1:x2]
     return patch if patch.shape[0] >= 16 and patch.shape[1] >= 16 else None
-
-
-def iou(a, b) -> float:
-    ix, iy = max(0.0, min(a[2], b[2]) - max(a[0], b[0])), max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-    inter = ix * iy
-    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / union if union > 0 else 0.0
 
 
 def where_they_stood(upright, down) -> bool:

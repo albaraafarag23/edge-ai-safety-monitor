@@ -38,10 +38,6 @@ export function updatePrefs(change: Partial<NotificationPrefs>) {
   listeners.forEach((l) => l());
 }
 
-export function getPrefs() {
-  return read();
-}
-
 export function useNotificationPrefs(): [NotificationPrefs, (change: Partial<NotificationPrefs>) => void] {
   const prefs = useSyncExternalStore(
     (l) => {

@@ -1,5 +1,8 @@
 # Mock Event Engine Test
 
+> First-semester record (April 2026). The prototype scripts it describes were removed on 2026-12-22, once the real
+> pipeline had replaced them; they are in the git history (commit e4e6e39).
+
 ## Purpose
 This test validates the second stage of the project pipeline: converting object detection events into structured incident events.
 

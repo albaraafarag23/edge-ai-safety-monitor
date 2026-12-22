@@ -5,15 +5,17 @@
 
 Prints each person's answer (smoking / holding / not_smoking, with probabilities) and saves each photo with the
 crop squares drawn: red = smoking at --threshold (what raises an alert), amber = holding, green = not smoking.
-Uses the same crop rule as the training data (build_smoking_crops.py).
+Uses the live detector's crop rule (cv_pipeline/person_crops.py).
 """
 import argparse
+import sys
 from pathlib import Path
 
 import cv2
 from ultralytics import YOLO
 
-from build_smoking_crops import cut, upper_body_box
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cv_pipeline"))
+from person_crops import cut, upper_body_box  # noqa: E402
 
 
 def main():
@@ -40,7 +42,7 @@ def main():
         t = max(2, round(max(h, w) / 400))
         print(f"{path.name}: {len(boxes)} people")
         for i, b in enumerate(boxes):
-            region = upper_body_box(b, w, h)
+            region = upper_body_box(b)
             probs = cls.predict(cut(img, region, args.crop), imgsz=args.imgsz, verbose=False)[0].probs.data.tolist()
             p = probs[smoking]
             top = cls.names[max(range(len(probs)), key=probs.__getitem__)]

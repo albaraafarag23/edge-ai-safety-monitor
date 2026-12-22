@@ -1,6 +1,6 @@
 import os as _os
 ROOT=_os.path.abspath(_os.path.join(_os.path.dirname(__file__),'..','..'))
-import json,glob,os,cv2,numpy as np,sys
+import json,glob,os,cv2,numpy as np
 D=ROOT+'/data/site_footage_2026-12-06'; OUT=os.environ.get('REVIEW_DIR','outputs/dataset_checks/site_2026-12-06')
 os.makedirs(OUT,exist_ok=True)
 TEST={'IMG_1071','IMG_1079','IMG_1080','IMG_1094','IMG_1095','IMG_1100','IMG_1101','IMG_1103','IMG_1104','IMG_1105'}

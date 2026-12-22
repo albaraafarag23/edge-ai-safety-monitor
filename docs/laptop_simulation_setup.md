@@ -1,5 +1,8 @@
 # Laptop Simulation Environment Setup
 
+> First-semester record (April 2026). The prototype scripts it describes were removed on 2026-12-22, once the real
+> pipeline had replaced them; they are in the git history (commit e4e6e39).
+
 ## Purpose
 This setup is used to simulate the computer vision pipeline on a Linux laptop before deployment on the Jetson Orin Nano in semester 2.
 

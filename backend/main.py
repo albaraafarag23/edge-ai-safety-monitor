@@ -171,6 +171,9 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE incidents ADD COLUMN IF NOT EXISTS status_updated_by VARCHAR"))
         for column in ("alert_email VARCHAR", "alert_level VARCHAR", "daily_summary BOOLEAN", "source VARCHAR"):
             await conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {column}"))
+        # the few incidents that name someone in the per-person tally (analytics.py, the violator_id filter)
+        await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_incidents_violators ON incidents (created_at) "
+                                "WHERE metadata->'violators' <> '[]'::jsonb"))
         # the top role on a site was called "admin" until 2026-11-16
         await conn.execute(text("UPDATE users SET role = 'manager' WHERE role = 'admin'"))
     await auth.ensure_admin()
@@ -317,7 +320,7 @@ async def list_incidents(
         filters.append(Incident.meta["people"].contains([{"person_id": person_id}]))
     if violator_id:
         # the incidents the tally counted for this person (each long violation once, contracts v2.10)
-        filters.append(text("""EXISTS (SELECT 1 FROM jsonb_array_elements(
+        filters.append(text("""metadata->'violators' <> '[]'::jsonb AND EXISTS (SELECT 1 FROM jsonb_array_elements(
             CASE WHEN jsonb_typeof(incidents.metadata->'violators') = 'array' THEN incidents.metadata->'violators'
                  ELSE '[]'::jsonb END) v
             WHERE v->>'person_id' = :violator_id AND coalesce(v->>'counted', 'true') = 'true')""")
@@ -410,28 +413,21 @@ async def _stats(hours: float):
     since = datetime.utcnow() - timedelta(hours=hours)
     recent = Incident.created_at >= since
 
-    async def counts(column):
-        rows = (await session.execute(select(column, func.count()).where(recent).group_by(column))).all()
-        return {k: v for k, v in rows}
-
     async with SessionLocal() as session:
-        by_severity = await counts(Incident.severity)
-        by_event_type = await counts(Incident.event_type)
-        by_status = await counts(Incident.status)
-        by_camera = await counts(Incident.camera_id)
-        bucket = func.date_trunc("hour", Incident.created_at)
-        timeline = (await session.execute(
-            select(bucket, func.count()).where(recent).group_by(bucket).order_by(bucket))).all()
+        counts = await analytics.grouped_counts(session, Incident, {
+            "hour": (func.date_trunc("hour", Incident.created_at),), "severity": (Incident.severity,),
+            "type": (Incident.event_type,), "status": (Incident.status,), "camera": (Incident.camera_id,)}, recent)
+    by_severity, by_status = dict(counts["severity"]), dict(counts["status"])
 
     return {
         "hours": hours,
         "total": sum(by_severity.values()),
         "open": by_status.get("open", 0),
         "by_severity": by_severity,
-        "by_event_type": by_event_type,
+        "by_event_type": dict(counts["type"]),
         "by_status": {s: by_status.get(s, 0) for s in STATUSES},
-        "by_camera": by_camera,
-        "timeline": [{"hour": t.isoformat() + "Z", "count": c} for t, c in timeline],
+        "by_camera": dict(counts["camera"]),
+        "timeline": [{"hour": t.isoformat() + "Z", "count": c} for t, c in sorted(counts["hour"])],
     }
 
 

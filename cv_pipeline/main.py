@@ -8,6 +8,7 @@ camera, set by SOURCE / CAMERA_ID / CAMERA_LOCATION as before.
 """
 import os
 import json
+import math
 import re
 import threading
 import time
@@ -20,14 +21,15 @@ import redis
 
 import plugin_source
 from camera import Camera
+from classifier import Classifier
 from faces import FaceIdentifier
 from live_view import LiveView
 from media import MediaListener, MediaRecorder
 from person_crops import cut, upper_body_box
 from falls import MAX_CANDIDATES, FallWatch, pad_cut
 from posture import Stillness, is_lying
-from plugin_config import (DetectionConfig, PluginError, build_config, check_main_model, load_plugin, test_mode_names,
-                           model_paths, model_specs)
+from plugin_config import (DetectionConfig, PluginError, build_config, check_main_model, model_paths, model_specs,
+                           test_mode_names)
 from tracker import Tracker
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
@@ -102,7 +104,7 @@ def camera_settings() -> list[dict]:
             with open(CAMERAS_FILE) as f:
                 entries = json.load(f)
         except (OSError, ValueError) as e:
-            raise SystemExit(f"[CV] {CAMERAS_FILE} can't be read: {e}")
+            raise SystemExit(f"[CV] {CAMERAS_FILE} can't be read: {e}") from e
         if not isinstance(entries, list) or not all(isinstance(c, dict) for c in entries):
             raise SystemExit(f"[CV] {CAMERAS_FILE} must be a list of cameras, see config/cameras.example.json")
         cameras = [{**default, "location": None, **c} for c in entries if c.get("enabled", True)]
@@ -223,13 +225,12 @@ def run_test_mode(r: redis.Redis, plugin: dict, units: list[Unit]):
         time.sleep(1 / SYNTHETIC_FPS)
 
 
-def detect(model, cfg_model, boxes, scale: float = 1.0, frame_width: int = 0) -> list[dict]:
+def detect(names, cfg_model, boxes, scale: float = 1.0, frame_width: int = 0) -> list[dict]:
     """scale maps boxes from the frame the model saw back to camera pixels (see camera.py). frame_width (of the
     frame the model saw) lets a class's max_width drop boxes too wide to be real."""
     found = []
-    for b in boxes:
-        name, conf = model.names[int(b.cls[0])], float(b.conf[0])
-        x1, y1, x2, y2 = b.xyxy[0].tolist()
+    for x1, y1, x2, y2, conf, cls in boxes.data.tolist():   # one copy from the GPU for all boxes
+        name = names[int(cls)]
         width = (x2 - x1) / frame_width if frame_width else 0.0
         if cfg_model.keep(name, conf, width):
             found.append({"class_name": name, "confidence": round(conf, 3),
@@ -237,7 +238,7 @@ def detect(model, cfg_model, boxes, scale: float = 1.0, frame_width: int = 0) ->
     return found
 
 
-def classify_people(model, cfg_model, frame, detections: list[dict], scale: float = 1.0) -> list[dict]:
+def classify_people(classifier, cfg_model, frame, detections: list[dict], scale: float = 1.0) -> list[dict]:
     """Classifier with crop_from (e.g. the smoking-act model): classify each person's head and upper body,
     and report that region as a box of each class over its threshold (e.g. "smoking")."""
     h, w = frame.shape[:2]
@@ -245,16 +246,15 @@ def classify_people(model, cfg_model, frame, detections: list[dict], scale: floa
     people = [([v / scale for v in d["bbox"]], d.get("attributes") or {})
               for d in detections if d["class_name"] == cfg_model.crop_from]
     people = [p for p in people if p[0][3] - p[0][1] >= MIN_PERSON_PX]
+    people = sorted(people, key=lambda p: p[0][3] - p[0][1], reverse=True)[:MAX_PEOPLE]
+    regions = [upper_body_box(box) for box, _ in people]
+    scores = classifier([cut(frame, region, cfg_model.crop) for region in regions], cfg_model.imgsz)
     found = []
-    for box, attributes in sorted(people, key=lambda p: p[0][3] - p[0][1], reverse=True)[:MAX_PEOPLE]:
-        region = upper_body_box(box, w, h)
-        # one crop at a time: the TensorRT build takes a batch of 1
-        probs = model.predict(cut(frame, region, cfg_model.crop), imgsz=cfg_model.imgsz,
-                              verbose=False)[0].probs.data.tolist()
+    for region, (_, attributes), probs in zip(regions, people, scores):
         x1, y1, x2, y2 = max(region[0], 0), max(region[1], 0), min(region[2], w), min(region[3], h)
-        found += [{"class_name": model.names[i], "confidence": round(p, 3),
+        found += [{"class_name": classifier.names[i], "confidence": round(p, 3),
                    "bbox": [round(v * scale, 1) for v in (x1, y1, x2, y2)], "attributes": dict(attributes)}
-                  for i, p in enumerate(probs) if cfg_model.keep(model.names[i], p)]
+                  for i, p in enumerate(probs) if cfg_model.keep(classifier.names[i], p)]
     return found
 
 
@@ -262,11 +262,10 @@ def postures(model_result, cfg_model, scale: float = 1.0) -> list[dict]:
     """Pose model ("pose": true): one "lying" box per person lying down, with how long they've been still."""
     if "lying" not in cfg_model.thresholds or model_result.keypoints is None:
         return []
-    boxes = model_result.boxes.xyxy.tolist()
-    confs = model_result.boxes.conf.tolist()
     kps = model_result.keypoints.data.tolist()   # people x 17 x [x, y, confidence]
-    return [{"class_name": "lying", "confidence": round(conf, 3), "bbox": [round(v * scale, 1) for v in box]}
-            for box, conf, kp in zip(boxes, confs, kps) if conf >= cfg_model.thresholds["lying"] and is_lying(box, kp)]
+    return [{"class_name": "lying", "confidence": round(b[4], 3), "bbox": [round(v * scale, 1) for v in b[:4]]}
+            for b, kp in zip(model_result.boxes.data.tolist(), kps)
+            if b[4] >= cfg_model.thresholds["lying"] and is_lying(b[:4], kp)]
 
 
 def fall_check(unit: Unit, cfg_model, verifier, image, result, scale: float, now: float) -> list[dict]:
@@ -274,30 +273,26 @@ def fall_check(unit: Unit, cfg_model, verifier, image, result, scale: float, now
     follows them over time and reports the people down (falls.py). Boxes are in camera pixels, like the rest."""
     watch = unit.falls.setdefault(cfg_model.model_path, FallWatch())
     spec = cfg_model.fall
-    boxes = sorted(zip(result.boxes.xyxy.tolist(), result.boxes.conf.tolist()), key=lambda b: -b[1])
-    candidates = []
-    for box, conf in boxes[:MAX_CANDIDATES]:
-        lying = False
-        patch = pad_cut(image, box) if verifier is not None else None
-        if patch is not None:
-            # one crop at a time: a TensorRT build takes a batch of 1
-            probs = verifier.predict(patch, imgsz=spec.verifier_imgsz, verbose=False)[0]
-            yes = next((i for i, n in probs.names.items() if n == spec.verified_class), None)
-            lying = yes is not None and float(probs.probs.data[yes]) >= spec.verify_at
-        candidates.append(([v * scale for v in box], lying))
+    boxes = [b[:4] for b in sorted(result.boxes.data.tolist(), key=lambda b: -b[4])[:MAX_CANDIDATES]]
+    lying = [False] * len(boxes)
+    yes = next((i for i, n in verifier.names.items() if n == spec.verified_class), None) if verifier else None
+    if yes is not None:
+        patches = {i: p for i, p in enumerate(pad_cut(image, box) for box in boxes) if p is not None}
+        for i, probs in zip(patches, verifier(list(patches.values()), spec.verifier_imgsz)):
+            lying[i] = probs[yes] >= spec.verify_at
+    candidates = [([v * scale for v in box], down) for box, down in zip(boxes, lying)]
     report = next(iter(cfg_model.thresholds))
     return [{"class_name": report, "confidence": d["share"], "bbox": [round(v, 1) for v in d["bbox"]],
              "attributes": {"fell": d["fell"], "down_s": d["down_s"], "checks": d["checks"]}}
             for d in watch.update(now, candidates)]
 
 
-def add_stillness(unit: Unit, model_path: str, detections: list[dict]) -> list[dict]:
+def add_stillness(unit: Unit, model_path: str, detections: list[dict], at: float):
     """Models with "still": true (and pose models): how long each box has stayed put, as attributes.still_s
     (the "Sleeping on site" rule waits for minutes of it)."""
     stillness = unit.stillness.setdefault(model_path, Stillness())
-    for d, s in zip(detections, stillness.update([d["bbox"] for d in detections])):
+    for d, s in zip(detections, stillness.update([d["bbox"] for d in detections], at)):
         d["attributes"] = {**(d.get("attributes") or {}), "still_s": round(s)}
-    return detections
 
 
 def identify_people(faces: FaceIdentifier, unit: Unit, frame, detections: list[dict], subject: str):
@@ -309,6 +304,91 @@ def identify_people(faces: FaceIdentifier, unit: Unit, frame, detections: list[d
     for d, track_id in zip(people, ids):
         faces.observe(unit.camera_id, track_id, frame, d["bbox"], now)
         d["attributes"] = {"track_id": track_id, **faces.identity(unit.camera_id, track_id)}
+
+
+def spread(every: list[int]) -> list[int]:
+    """Which frame each model starts on, given how often each runs (1 = every frame), so that models that skip
+    frames take turns: three extra models on the same frame made every 4th frame 4 times slower than the rest,
+    and camera frames were missed meanwhile. Greedy: each model takes the start that meets the least others."""
+    period = math.lcm(*every)
+    load, starts = [0] * period, []
+    for n in every:
+        # the busiest frame it would land on, then how busy its frames are in all; the earliest start wins ties
+        start = min(range(n), key=lambda s: (max(load[s::n]), sum(load[s::n])))
+        starts.append(start)
+        for i in range(start, period, n):
+            load[i] += n > 1
+    return starts
+
+
+class Models:
+    """The plugin's models, loaded, and what they make of one frame. Used by the live loop and by the offline
+    replay (training/site_footage/replay.py), so both see exactly the same detections."""
+
+    def __init__(self, plugin: dict, models_dir: str, model_override: str | None = None, engine: bool = False):
+        from ultralytics import YOLO
+
+        check_main_model(plugin, models_dir, model_override, engine)
+        paths = model_paths(plugin, models_dir, model_override, engine)
+        self.loaded = {p: Classifier(p) if spec.get("crop_from") else
+                       YOLO(p, task="pose" if spec.get("pose") else "detect")
+                       for p, spec in zip(paths, model_specs(plugin)) if os.path.exists(p)}   # extra models are optional
+        self.cfg = build_config(plugin, [self.loaded[p].names if p in self.loaded else None for p in paths],
+                                models_dir, model_override, engine)
+        log_config(self.cfg)
+        self.verifiers = {}   # fall detector model path -> its lying check
+        for m in self.cfg.models:
+            if m.fall:
+                if os.path.exists(m.fall.verifier_path):
+                    self.verifiers[m.model_path] = Classifier(m.fall.verifier_path)
+                else:
+                    print(f"[CV] Warning: {os.path.basename(m.model_path)}'s lying check {m.fall.verifier_path} is "
+                          f"missing: nobody will be reported down", flush=True)
+        # e.g. "construction_ppe.engine+smoking.engine" when an extra model runs too
+        self.name = "+".join(os.path.basename(m.model_path) for m in self.cfg.models)
+        # the people face recognition names: the class person classifiers crop, else the plugin's person class
+        self.subject = next((m.crop_from for m in self.cfg.models if m.crop_from), None) or next(
+            (name for name in self.cfg.models[0].thresholds if name.lower() == "person"), None)
+        self.starts = spread([m.every_n_frames for m in self.cfg.models])
+        self.internal = {c for m in self.cfg.models for c in m.internal}
+
+    def run(self, unit: "Unit", image, scale: float, at: float, identify=None, prof: "Profile | None" = None) -> list[dict]:
+        """Everything the plugin's models find in `image` (unit.frame_id says which models are due). `at`: the
+        frame's time. identify(people) is called with the main model's detections, to say who they are."""
+        t = time.perf_counter()
+        detections = []
+        for m, start in zip(self.cfg.models, self.starts):   # main model first, the extra models use what it found
+            if (unit.frame_id - 1) % m.every_n_frames == start:
+                model = self.loaded[m.model_path]
+                name = os.path.splitext(os.path.basename(m.model_path))[0]
+                if m.crop_from:
+                    found = classify_people(model, m, image, detections, scale)
+                else:
+                    result = model.predict(image, conf=m.min_confidence, classes=m.class_ids, imgsz=m.imgsz,
+                                           verbose=False)[0]
+                    if m.fall:
+                        found = fall_check(unit, m, self.verifiers.get(m.model_path), image, result, scale, at)
+                    elif m.pose:
+                        found = postures(result, m, scale)
+                    else:
+                        found = detect(model.names, m, result.boxes, scale, image.shape[1])
+                    if m.pose or m.still or m.fall:
+                        add_stillness(unit, m.model_path, found, at)
+                    if prof:
+                        prof.speed(name, result.speed)
+                unit.last[m.model_path] = found
+                if prof:
+                    t = prof.add(name, t)
+                if identify and m is self.cfg.models[0]:
+                    identify(found)
+                    if prof:
+                        t = prof.add("faces", t)
+            detections += unit.last.get(m.model_path, [])
+        for m in self.cfg.models:   # where the upright people are, every frame: a fall seen happening (falls.py)
+            if m.fall:
+                unit.falls.setdefault(m.model_path, FallWatch()).note_people(
+                    at, [d["bbox"] for d in detections if d["class_name"] == m.fall.upright_class])
+        return [d for d in detections if d["class_name"] not in self.internal]
 
 
 class Profile:
@@ -351,36 +431,14 @@ class Profile:
 
 
 def run_live_mode(r: redis.Redis, plugin: dict, units: list[Unit], settings: list[dict], faces: FaceIdentifier):
-    from ultralytics import YOLO
-
-    check_main_model(plugin, MODELS_DIR, MODEL_OVERRIDE, USE_ENGINE)
-    paths = model_paths(plugin, MODELS_DIR, MODEL_OVERRIDE, USE_ENGINE)
-    loaded = {p: YOLO(p, task="classify" if spec.get("crop_from") else "pose" if spec.get("pose") else "detect")   # extra models are optional
-              for p, spec in zip(paths, model_specs(plugin)) if os.path.exists(p)}
-    cfg = build_config(plugin, [loaded[p].names if p in loaded else None for p in paths], MODELS_DIR,
-                       MODEL_OVERRIDE, USE_ENGINE)
-    log_config(cfg)
-    verifiers = {}   # fall detector model path -> its lying check
-    for m in cfg.models:
-        if m.fall:
-            if os.path.exists(m.fall.verifier_path):
-                verifiers[m.model_path] = YOLO(m.fall.verifier_path, task="classify")
-            else:
-                print(f"[CV] Warning: {os.path.basename(m.model_path)}'s lying check {m.fall.verifier_path} is "
-                      f"missing: nobody will be reported down", flush=True)
-    # e.g. "construction_ppe.engine+smoking.engine" when an extra model runs too
-    model_name = "+".join(os.path.basename(m.model_path) for m in cfg.models)
-    # the people face recognition names: the class person classifiers crop, else the plugin's person class
-    subject = next((m.crop_from for m in cfg.models if m.crop_from), None) or next(
-        (name for name in cfg.models[0].thresholds if name.lower() == "person"), None)
-
+    models = Models(plugin, MODELS_DIR, MODEL_OVERRIDE, USE_ENGINE)
     new_frame = threading.Event()   # set by any camera: one loop waits on all of them
     for unit, c in zip(units, settings):
         unit.camera = Camera(c["source"], c["size"], fps=int(c.get("fps") or CAMERA_FPS), decode=c["decode"],
                              controls=c["controls"] or "", wake=new_frame)
-        unit.live.set_model(model_name)
+        unit.live.set_model(models.name)
     print(f"[CV] LIVE MODE — cameras={[(u.camera_id, u.camera.name) for u in units]}  "
-          f"models={[m.model_path for m in cfg.models]}", flush=True)
+          f"models={[m.model_path for m in models.cfg.models]}", flush=True)
 
     prof = Profile(units)
     while units:
@@ -394,45 +452,15 @@ def run_live_mode(r: redis.Redis, plugin: dict, units: list[Unit], settings: lis
                     units.remove(unit)
                 continue
             busy = True
-            t = time.perf_counter()
             unit.seen = frame.n
             unit.frame_id += 1
             unit.live.set_frame_size(*unit.camera.frame_size)
-            detections = []
-            for m in cfg.models:   # main model, then each extra model (e.g. smoking) on the same frame
-                if (unit.frame_id - 1) % m.every_n_frames == 0:
-                    model = loaded[m.model_path]
-                    name = os.path.splitext(os.path.basename(m.model_path))[0]
-                    if m.crop_from:   # the main model's people are already in detections
-                        unit.last[m.model_path] = classify_people(model, m, frame.image, detections, frame.scale)
-                        t = prof.add(name, t)
-                    else:
-                        result = model.predict(frame.image, conf=m.min_confidence, classes=m.class_ids,
-                                               imgsz=m.imgsz, verbose=False)[0]
-                        if m.fall:
-                            found = fall_check(unit, m, verifiers.get(m.model_path), frame.image, result,
-                                               frame.scale, frame.at or time.time())
-                        else:
-                            found = (postures(result, m, frame.scale) if m.pose else
-                                     detect(model, m, result.boxes, frame.scale, frame.image.shape[1]))
-                        unit.last[m.model_path] = (add_stillness(unit, m.model_path, found)
-                                                   if m.pose or m.still or m.fall else found)
-                        t = prof.add(name, t)
-                        prof.speed(name, result.speed)
-                        if m is cfg.models[0] and subject:
-                            identify_people(faces, unit, frame, unit.last[m.model_path], subject)
-                            t = prof.add("faces", t)
-                detections += unit.last.get(m.model_path, [])
-            for m in cfg.models:   # where the upright people are, every frame: a fall seen happening (falls.py)
-                if m.fall:
-                    unit.falls.setdefault(m.model_path, FallWatch()).note_people(
-                        frame.at or time.time(),
-                        [d["bbox"] for d in detections if d["class_name"] == m.fall.upright_class])
-            internal = {c for m in cfg.models for c in m.internal}
-            if internal:
-                detections = [d for d in detections if d["class_name"] not in internal]
+            identify = models.subject and (
+                lambda found, unit=unit, frame=frame: identify_people(faces, unit, frame, found, models.subject))
+            detections = models.run(unit, frame.image, frame.scale, frame.at or time.time(), identify, prof)
 
-            message = detection_message(unit.camera_id, unit.frame_id, detections, model_name, unit.camera.frame_size)
+            t = time.perf_counter()
+            message = detection_message(unit.camera_id, unit.frame_id, detections, models.name, unit.camera.frame_size)
             unit.recorder.add(unit.frame_id, frame.image, message["detections"], 1 / frame.scale, frame.at)
             t = prof.add("recorder", t)
             publish(r, message)

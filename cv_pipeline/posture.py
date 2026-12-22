@@ -11,6 +11,8 @@ wider than tall stands in.
 import math
 import time
 
+from tracker import iou
+
 # COCO keypoint order
 L_SHOULDER, R_SHOULDER, L_HIP, R_HIP, L_KNEE, R_KNEE, L_ANKLE, R_ANKLE = 5, 6, 11, 12, 13, 14, 15, 16
 MIN_KP_CONF = 0.5
@@ -53,14 +55,6 @@ def is_lying(box, kps) -> bool:
     return True
 
 
-def _iou(a, b) -> float:
-    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
-    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
-    inter = ix * iy
-    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
-    return inter / union if union > 0 else 0.0
-
-
 class Stillness:
     """Per camera: for each lying person, since when they haven't moved."""
     FORGET_S = 3.0   # a lying person unseen this long is forgotten
@@ -73,7 +67,7 @@ class Stillness:
         self.tracks = [t for t in self.tracks if now - t["seen"] <= self.FORGET_S]
         out, used = [], set()
         for box in boxes:
-            best = max(((i, _iou(box, t["box"])) for i, t in enumerate(self.tracks) if i not in used),
+            best = max(((i, iou(box, t["box"])) for i, t in enumerate(self.tracks) if i not in used),
                        key=lambda x: x[1], default=(None, 0.0))
             cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
             size = max(box[2] - box[0], box[3] - box[1])
