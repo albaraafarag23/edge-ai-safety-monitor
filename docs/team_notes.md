@@ -210,3 +210,21 @@ All measured on the laptop; the Jetson was off, so its frame rate still has to b
 - **Crop classifiers run on everyone at once** (cv_pipeline/classifier.py), with exactly the same pixels as before.
   A faster resize one brightness level off moved some smoking scores by 0.2, so it was not used.
 - **Statistics pages**: one pass over the incidents instead of one query per chart.
+- **On TensorRT engines the detector changes give no measurable gain** (laptop, engines built from the same models: old
+  11.6-11.8 ms a frame, new 11.3-12.6). The faster worst frames were seen only with the .pt models.
+
+## Retraining for coloured tops (2026-12-22, not adopted)
+
+21 of the 24 missed "no vest" people on the site test are in IMG_1100, nearly all the same plain pink sweatshirt taken
+for a vest. Tried: `training/recolour_tops.py` (tops of people without a vest repainted in random colours: 1,544 public +
+88 site photos), 10 epochs from the current model (`outputs/runs/site_colours_s_960`), same thresholds:
+
+| | missed vests, site test | false "no vest", site test | whole clips |
+|---|---|---|---|
+| current model | 24 / 81 | 2 / 199 | - |
+| retrained | 7 / 86 | 16 / 203 | catches 2 real cases more (IMG_1071, IMG_1101), one false alert gone (IMG_1099), new false alerts on 1072, 1094, 1095 |
+| 30% retrained + 70% current weights | 24 / 86 | 3 / 202 | nothing gained; new false alerts on 1072, 1094, 1095 |
+
+**Kept the current model**: false alarms teach people to ignore the alerts. More tuning on these clips would only fit
+the test. What is needed is new footage: people in bright, plain tops without a vest, and people wearing vests seen
+from the side and from behind, on several days and with different clothes.
