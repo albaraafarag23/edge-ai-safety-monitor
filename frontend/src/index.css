@@ -142,7 +142,8 @@ html {
     .reveal {
       animation: reveal-up linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 22%;
+      /* done soon after a block appears, so nobody reads half-faded text */
+      animation-range: entry 0px entry 200px;
     }
   }
 }

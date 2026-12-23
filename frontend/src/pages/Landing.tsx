@@ -1,4 +1,4 @@
-import { ArrowRight, BellRing, BookOpen, Check, Cpu, ExternalLink, Mail, ScanEye, Video } from "lucide-react";
+import { ArrowRight, BellRing, BookOpen, Check, Cpu, ExternalLink, Mail, Menu, ScanEye, Video, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LogoMark, PRODUCT_NAME } from "../components/Brand";
@@ -51,7 +51,7 @@ const TEXT = bilingual(
     } as Record<DemoStatus, string>,
     demoOfflineHint: "The console runs on the on-site device, which is switched off at the moment",
     tagline: "Construction safety",
-    nav: { faq: "FAQ", team: "Team", tryIt: "Try it", regs: "Ask the regulations", results: "Results" },
+    nav: { faq: "FAQ", team: "Team", tryIt: "Try it", regs: "Ask the regulations", results: "Results", film: "Film", menu: "Menu", close: "Close menu" },
     severity: { CRITICAL: "CRITICAL", HIGH: "HIGH", MEDIUM: "MEDIUM" } as Record<Severity, string>,
     hero: {
       line1: "Every risk on site,",
@@ -345,7 +345,7 @@ const TEXT = bilingual(
     },
     demoOfflineHint: "تعمل لوحة التحكم على جهاز الموقع، وهو مطفأ حاليًا",
     tagline: "سلامة مواقع البناء",
-    nav: { faq: "الأسئلة الشائعة", team: "الفريق", tryIt: "جرّبه", regs: "اسأل اللوائح", results: "النتائج" },
+    nav: { faq: "الأسئلة الشائعة", team: "الفريق", tryIt: "جرّبه", regs: "اسأل اللوائح", results: "النتائج", film: "الفيلم", menu: "القائمة", close: "إغلاق القائمة" },
     severity: { CRITICAL: "حرج", HIGH: "مرتفع", MEDIUM: "متوسط" },
     hero: {
       line1: "كل خطر في الموقع،",
@@ -664,14 +664,16 @@ function ForwardArrow() {
   return <ArrowRight className="flip-rtl h-4 w-4" />;
 }
 
-function TopBar({ surface }: { surface: "dark" | "light" }) {
-  const onDark = surface === "dark";
+function TopBar({ surface, active }: { surface: "dark" | "light"; active: string | null }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const onDark = menuOpen || surface === "dark";
   const t = useText(TEXT);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   return (
     <header data-overlay className="fixed inset-x-0 top-0 z-40">
       <div
         className={`flex h-16 items-center gap-6 px-5 transition-colors duration-300 sm:px-6 ${
-          onDark ? "text-paper" : "bg-paper/80 text-ink backdrop-blur-md"
+          menuOpen ? "bg-ink text-paper" : onDark ? "text-paper" : "bg-paper/80 text-ink backdrop-blur-md"
         }`}
       >
         <Link
@@ -680,6 +682,7 @@ function TopBar({ surface }: { surface: "dark" | "light" }) {
           onClick={(e) => {
             // already on this page, so the link alone does nothing: go back to the start
             e.preventDefault();
+            closeMenu();
             if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
             window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
@@ -691,9 +694,12 @@ function TopBar({ surface }: { surface: "dark" | "light" }) {
             {t.tagline}
           </span>
         </Link>
-        <nav className="ms-auto hidden items-center gap-6 font-display text-sm md:flex">
+        <nav className="ms-auto hidden items-center gap-6 font-display text-sm lg:flex">
           <a href="#try" className="opacity-80 hover:opacity-100">
             {t.nav.tryIt}
+          </a>
+          <a href="#film" className="opacity-80 hover:opacity-100">
+            {t.nav.film}
           </a>
           <a href="#results" className="opacity-80 hover:opacity-100">
             {t.nav.results}
@@ -708,26 +714,120 @@ function TopBar({ surface }: { surface: "dark" | "light" }) {
             {t.nav.team}
           </a>
         </nav>
-        <div className="ms-auto flex items-center gap-2 md:ms-0">
+        <div className="ms-auto flex items-center gap-2 lg:ms-0">
           <LanguageSwitch
             className={onDark ? "text-paper/85 ring-1 ring-paper/30 hover:bg-white/10" : "text-ink/75 ring-1 ring-ink/15 hover:bg-ink/5"}
           />
           <ConsoleButton
-            className={`px-4 py-2 text-sm ${onDark ? "bg-paper text-ink hover:bg-white" : "bg-ink text-paper hover:bg-black"}`}
+            className={`px-4 py-2 text-sm whitespace-nowrap ${onDark ? "bg-paper text-ink hover:bg-white" : "bg-ink text-paper hover:bg-black"}`}
           />
+          <button
+            type="button"
+            aria-label={menuOpen ? t.nav.close : t.nav.menu}
+            aria-expanded={menuOpen}
+            aria-controls="phone-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="-me-2.5 grid h-11 w-11 place-items-center rounded-full lg:hidden"
+          >
+            {menuOpen ? <X className="h-6 w-6" aria-hidden /> : <Menu className="h-6 w-6" aria-hidden />}
+          </button>
         </div>
       </div>
+      {menuOpen && <PhoneMenu active={active} onClose={closeMenu} />}
     </header>
+  );
+}
+
+/** Phones and tablets: every section and chapter in one full-screen list (wide screens have the top links and the chapter index). */
+function PhoneMenu({ active, onClose }: { active: string | null; onClose: () => void }) {
+  const t = useText(TEXT);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // turning a tablet can bring back the wide layout, which has no button to close this
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // the page behind stays where it is
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onClose);
+    return () => {
+      document.body.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onClose);
+    };
+  }, [onClose]);
+  const sections: Pair[] = [
+    ["#try", t.nav.tryIt],
+    ["#film", t.nav.film],
+    ["#results", t.nav.results],
+    ["#faq", t.nav.faq],
+    ["#team", t.nav.team],
+  ];
+  return (
+    <nav
+      id="phone-menu"
+      aria-label={t.nav.menu}
+      className="page-in h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-ink px-5 pt-2 pb-10 text-paper lg:hidden"
+    >
+      <ul>
+        {sections.map(([href, label]) => (
+          <li key={href}>
+            <a href={href} onClick={onClose} className="block py-2 font-display text-3xl font-semibold tracking-tight">
+              {label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <OutLink href={REGS_URL} className="flex items-center gap-2 py-2 font-display text-3xl font-semibold tracking-tight">
+            {t.nav.regs} <ExternalLink className="h-5 w-5 opacity-70" aria-hidden />
+          </OutLink>
+        </li>
+      </ul>
+      <p className="mt-6 border-t border-paper/20 pt-5 font-serif text-lg text-amber-300 italic">{t.chaptersLabel}</p>
+      <ol className="mt-1">
+        {t.chapters.map((c, i) => (
+          <li key={c.id}>
+            <a
+              href={`#${c.id}`}
+              onClick={onClose}
+              aria-current={c.id === active ? "true" : undefined}
+              className={`flex min-h-11 items-center justify-between font-display text-lg font-semibold ${c.id === active ? "text-amber-300" : ""}`}
+            >
+              {c.title}
+              <span className="font-serif text-sm font-normal text-paper/70">{ROMAN[i]}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** The page's two main buttons. The yellow one is what works right now: "Try it" while the live demo is off. */
+function MainActions({ className }: { className: string }) {
+  const t = useText(TEXT);
+  const offline = useDemoStatus() === "offline";
+  const main = "bg-amber-400 text-ink hover:bg-amber-300";
+  const second = "text-paper ring-1 ring-paper/40 hover:bg-white/10";
+  return (
+    <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+      <ConsoleButton className={`px-5 py-2.5 text-sm ${offline ? second : main}`}>
+        {t.signInConsole} <ForwardArrow />
+      </ConsoleButton>
+      <a href="#try" className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${offline ? main : second}`}>
+        {t.nav.tryIt}
+      </a>
+      <DemoBadge />
+    </div>
   );
 }
 
 function Hero() {
   const t = useText(TEXT);
   return (
-    <section className="relative h-[100svh] min-h-[640px] overflow-hidden bg-ink" data-surface="dark">
+    <section className="relative overflow-hidden bg-ink" data-surface="dark">
       <Photo name="site-hero" eager focus="32% 50%" className="absolute inset-0 h-full w-full object-cover" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/60" aria-hidden />
-      <div className="relative flex h-full items-center justify-center px-5 pt-16">
+      <div className="relative flex min-h-[max(100svh,640px)] items-center justify-center px-5 pt-20 pb-4">
         {/* framed contents, like the title page of a printed edition */}
         <div className="w-full max-w-md border border-paper/50 bg-black/25 p-6 text-paper backdrop-blur-[2px] sm:p-8">
           <h1 className="font-display text-4xl leading-[0.95] font-semibold tracking-[-0.03em] sm:text-5xl">
@@ -748,15 +848,7 @@ function Hero() {
               </li>
             ))}
           </ol>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <ConsoleButton className="bg-amber-400 px-5 py-2.5 text-sm text-ink hover:bg-amber-300">
-              {t.signInConsole} <ForwardArrow />
-            </ConsoleButton>
-            <a href="#try" className="rounded-full px-4 py-2.5 text-sm font-semibold text-paper ring-1 ring-paper/40 hover:bg-white/10">
-              {t.nav.tryIt}
-            </a>
-            <DemoBadge />
-          </div>
+          <MainActions className="mt-8" />
         </div>
       </div>
     </section>
@@ -787,7 +879,7 @@ function Card({ media, title, children, link, className = "", bare = false }: {
       {bare ? media : <div className="overflow-hidden rounded-md bg-ink/5 ring-1 ring-ink/10">{media}</div>}
       <figcaption className="mt-3">
         <p className="font-display font-semibold">{title}</p>
-        <p className="mt-0.5 max-w-md text-[15px] leading-6 text-ink/60">{children}</p>
+        <p className="mt-0.5 max-w-md text-[15px] leading-6 text-ink/65">{children}</p>
         {link && <PillLink href={link[1]}>{link[0]}</PillLink>}
       </figcaption>
     </figure>
@@ -801,7 +893,7 @@ function Stat({ value, label }: { value: string; label: string }) {
       <p className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">
         <bdi dir="ltr">{value}</bdi>
       </p>
-      <p className="mt-2 max-w-[16rem] text-sm leading-6 text-ink/60">{label}</p>
+      <p className="mt-2 max-w-[16rem] text-sm leading-6 text-ink/65">{label}</p>
     </div>
   );
 }
@@ -854,7 +946,7 @@ function ZonesChapter() {
           <div key={title} className="reveal border-t border-ink/20 pt-4">
             <p className="font-display text-xs font-semibold tracking-widest text-amber-700">{all.severity[severity]}</p>
             <p className="mt-2 font-display text-2xl font-semibold tracking-tight">{title}</p>
-            <p className="mt-2 text-[15px] leading-6 text-ink/60">{text}</p>
+            <p className="mt-2 text-[15px] leading-6 text-ink/65">{text}</p>
           </div>
         ))}
       </div>
@@ -892,13 +984,13 @@ function AlertsChapter() {
                 ))}
               </ol>
             </div>
-            <p className="mt-5 flex items-center gap-2 rounded bg-paper px-3 py-2 text-xs text-ink/60">
+            <p className="mt-5 flex items-center gap-2 rounded bg-paper px-3 py-2 text-xs text-ink/65">
               <Mail className="h-4 w-4" /> {t.emailed}
             </p>
           </article>
           <figcaption className="mt-3">
             <p className="font-display font-semibold">{t.factualTitle}</p>
-            <ul className="mt-2 space-y-1.5 text-[15px] leading-6 text-ink/60">
+            <ul className="mt-2 space-y-1.5 text-[15px] leading-6 text-ink/65">
               {t.factual.map((line) => (
                 <li key={line} className="flex gap-2">
                   <Check className="mt-1 h-4 w-4 shrink-0 text-amber-700" /> {line}
@@ -968,7 +1060,7 @@ function ConsoleChapter() {
             />
           ))}
         </div>
-        <figcaption className="mt-3 text-[15px] text-ink/60">
+        <figcaption className="mt-3 text-[15px] text-ink/65">
           {t.tour[active][1]} <span className="text-ink/40">{t.screensNote}</span>
         </figcaption>
       </figure>
@@ -1000,7 +1092,7 @@ function EdgeChapter() {
                   {t.step} {ROMAN[i]}
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold tracking-tight">{title}</p>
-                <p className="mt-2 text-[15px] leading-6 text-ink/60">{text}</p>
+                <p className="mt-2 text-[15px] leading-6 text-ink/65">{text}</p>
                 <p className="mt-3 inline-block rounded-full bg-ink/[0.06] px-3 py-1 text-xs font-semibold text-ink/70">{t.facts[i]}</p>
               </li>
             );
@@ -1106,12 +1198,7 @@ function Closing() {
           {t.closing.line}
           <span className="font-serif font-normal italic">{t.closing.emphasis}</span>
         </h2>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <ConsoleButton className="bg-amber-400 px-6 py-3 text-sm text-ink hover:bg-amber-300">
-            {t.signInConsole} <ForwardArrow />
-          </ConsoleButton>
-          <DemoBadge />
-        </div>
+        <MainActions className="mt-8" />
       </div>
     </section>
   );
@@ -1132,7 +1219,8 @@ function OutLink({ href, className = "", children }: { href: string; className?:
   );
 }
 
-/** The rulebook chapter's opener: the codes' own wording, set large and faint, instead of a photo. */
+/** The rulebook chapter's opener: the codes' own wording, set large like an open page, instead of a photo.
+    The hard-hat clause is marked, the way an alert points to the rule it breaks. */
 function RulebookBackdrop() {
   const lines = [
     "5.13  Safety helmets – Provide head protection from dropped objects",
@@ -1141,18 +1229,20 @@ function RulebookBackdrop() {
     "5.3   The working platform is capable of carrying the load it was designed for",
     "5.5.1 The entity shall protect people from falling objects",
     "5.7   The site rules shall consider … Smoking; … Restricted areas",
-    "7.2   An appointed person … will telephone for an ambulance",
   ];
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#16130f]">
-      <div dir="ltr" className="absolute -inset-x-10 top-1/2 -translate-y-1/2 -rotate-3 space-y-3 font-serif text-[clamp(1.4rem,3.4vw,3.2rem)] leading-tight whitespace-nowrap text-paper/[0.09] italic">
+    <div className="absolute inset-0 overflow-hidden bg-[radial-gradient(120%_90%_at_70%_45%,#b57a2a_0%,#6e4c20_45%,#33271a_100%)]">
+      <div
+        dir="ltr"
+        className="absolute inset-x-5 top-[34%] -rotate-2 space-y-3 font-serif text-[1.3rem] leading-tight text-paper/85 italic sm:inset-x-8 sm:top-[40%] sm:text-[clamp(1.4rem,2.7vw,2.6rem)] sm:whitespace-nowrap lg:start-[17rem]"
+      >
         {lines.map((line, i) => (
-          <p key={i} style={{ marginInlineStart: `${(i % 3) * 6}vw` }}>
-            {line}
+          // phones: the lines wrap, so only the first four fit
+          <p key={line} className={i > 3 ? "hidden sm:block" : undefined}>
+            {i === 0 ? <mark className="bg-amber-400 box-decoration-clone px-2 py-0.5 text-ink">{line}</mark> : line}
           </p>
         ))}
       </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/60" />
     </div>
   );
 }
@@ -1182,14 +1272,14 @@ function RulebookChapter() {
             </blockquote>
             <OutLink
               href="https://mc.spsa.shj.ae/media/documents/8ZTXXGJk0O0HgcHO0bs6g_OSHJ-CoP-02%20OSH%20Management%20in%20Construction%20Version%201%20English.pdf"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-ink/60 underline decoration-ink/25 underline-offset-2 hover:text-ink"
+              className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-ink/65 underline decoration-ink/25 underline-offset-2 hover:text-ink"
             >
               {t.excerptPdf} <ExternalLink className="h-3 w-3" aria-hidden />
             </OutLink>
           </article>
           <figcaption className="mt-3">
             <p className="font-display font-semibold">{t.excerptCaptionTitle}</p>
-            <p className="mt-0.5 max-w-md text-[15px] leading-6 text-ink/60">{t.excerptCaption}</p>
+            <p className="mt-0.5 max-w-md text-[15px] leading-6 text-ink/65">{t.excerptCaption}</p>
           </figcaption>
         </figure>
         <Stats items={t.stats} className="grid gap-10 sm:grid-cols-2 xl:grid-cols-1" />
@@ -1285,7 +1375,7 @@ function Results() {
             <Stat key={label} value={value} label={label} />
           ))}
         </div>
-        <p className="reveal mt-12 max-w-2xl font-serif text-lg text-ink/55 italic">{t.note}</p>
+        <p className="reveal mt-12 max-w-2xl font-serif text-lg text-ink/65 italic">{t.note}</p>
       </div>
     </section>
   );
@@ -1294,12 +1384,12 @@ function Results() {
 function Footer() {
   const t = useText(TEXT);
   return (
-    <footer className="relative z-10 bg-ink text-paper/50" data-surface="dark">
+    <footer className="relative z-10 bg-ink text-paper/60" data-surface="dark">
       <div className="flex flex-col gap-4 border-t border-white/10 px-5 py-10 text-xs sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:pe-12 lg:ps-[17rem]">
         <div className="flex items-center gap-2.5 text-paper">
           <LogoMark className="h-6 w-6" />
           <span className="font-display text-sm font-semibold">{P}</span>
-          <span className="text-paper/50">© {new Date().getFullYear()}</span>
+          <span className="text-paper/60">© {new Date().getFullYear()}</span>
         </div>
         <div className="max-w-2xl space-y-2 leading-5">
           <OutLink href={REGS_URL} className="inline-flex items-center gap-1 text-paper/75 underline decoration-paper/25 underline-offset-2 hover:text-paper">
@@ -1343,7 +1433,7 @@ export function Landing() {
 
   return (
     <div className="bg-paper font-display text-ink">
-      <TopBar surface={topSurface} />
+      <TopBar surface={topSurface} active={active} />
       <ChapterIndex chapters={t.chapters} active={active} label={t.chaptersLabel} />
       <main>
         <Hero />

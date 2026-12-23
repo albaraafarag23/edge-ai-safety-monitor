@@ -168,7 +168,7 @@ export function DenseList({ items }: { items: [string, string][] }) {
       {items.map(([name, text]) => (
         <div key={name} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
           <dt className="text-sm font-semibold text-ink">{name}</dt>
-          <dd className="text-sm leading-6 text-ink/55">{text}</dd>
+          <dd className="text-sm leading-6 text-ink/65">{text}</dd>
         </div>
       ))}
     </dl>
