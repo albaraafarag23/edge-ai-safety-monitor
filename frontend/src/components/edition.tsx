@@ -4,7 +4,7 @@
  * and editorial type (a grotesk display face with a serif italic initial).
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useLang } from "../lib/i18n";
+import { bilingual, useLang, useText } from "../lib/i18n";
 
 export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
@@ -161,17 +161,32 @@ export function Chapter({ id, n, title, kicker, photo, backdrop, focus, children
   );
 }
 
-/** Two-column list of smaller items at the end of a chapter: bold name, muted description. */
+const MORE = bilingual({ more: "More details" }, { more: "تفاصيل أكثر" });
+
+/** Two-column list of smaller items at the end of a chapter: bold name, muted description. Phones open it with a tap. */
 export function DenseList({ items }: { items: [string, string][] }) {
+  const t = useText(MORE);
+  const [open, setOpen] = useState(false);
   return (
-    <dl className="reveal mt-20 grid gap-x-12 gap-y-7 border-t border-ink/15 pt-10 md:grid-cols-2">
-      {items.map(([name, text]) => (
-        <div key={name} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
-          <dt className="text-sm font-semibold text-ink">{name}</dt>
-          <dd className="text-sm leading-6 text-ink/65">{text}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="reveal mt-12 border-t border-ink/15 pt-4 sm:mt-20 sm:pt-10">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex min-h-11 w-full items-center justify-between font-display font-semibold sm:hidden"
+      >
+        {t.more}
+        <span aria-hidden className={`font-serif text-2xl leading-none text-amber-700 transition ${open ? "rotate-45" : ""}`}>+</span>
+      </button>
+      <dl className={`gap-x-12 gap-y-7 pt-4 sm:grid sm:pt-0 md:grid-cols-2 ${open ? "grid" : "hidden"}`}>
+        {items.map(([name, text]) => (
+          <div key={name} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-6">
+            <dt className="text-sm font-semibold text-ink">{name}</dt>
+            <dd className="text-sm leading-6 text-ink/65">{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }
 

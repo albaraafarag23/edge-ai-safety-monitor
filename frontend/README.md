@@ -51,3 +51,18 @@ nginx also proxies `/api` to the backend, so the browser only ever talks to one 
 - Server-side read state for notifications (it's per browser now)
 - Zone editor: draw zones on a camera frame and save them to the plugin
 - Settings: supervisor emails, cooldown
+
+## Chat on the product page
+
+"Ask a question" (`src/components/Chat.tsx`) sends the conversation to `/ask`, a Cloudflare Pages Function
+(`chat/ask.js`), so it works while the site device is off. The AI (Gemini) gets both codes of practice and
+`chat/facts.js` with every question, and may only answer from them. Citations are made by code from the clause list.
+
+- **When the product page changes**, change `chat/facts.js` too: it is all the chat knows about SiteSentry.
+- **The clauses** (`chat/clauses.json`, not in git) come from the sitesentry-regs database:
+  `docker exec regs-db-1 psql -U regs -d regs -Atc "select json_agg(json_build_object('document',document,'title',doc_title,'clause',clause,'heading',heading,'page',page,'content',content) order by id) from chunks where language='en'" > frontend/chat/clauses.json`
+- **The key**: `npx wrangler pages secret put GEMINI_API_KEY --project-name edge-ai-safety`. Use a key from its own
+  Google project: the free quota is per project, and SiteSentry's incident reports need theirs.
+- **Limits**: 6 questions a minute per visitor. On the free quota about 15 a minute for everyone; above that the chat
+  asks people to wait.
+- **Try it locally**: put the key in `.dev.vars`, then `npx wrangler pages dev dist-site`.

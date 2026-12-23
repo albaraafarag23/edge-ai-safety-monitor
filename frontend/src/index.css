@@ -145,6 +145,14 @@ html {
       /* done soon after a block appears, so nobody reads half-faded text */
       animation-range: entry 0px entry 200px;
     }
+    /* results: each bar fills as it comes into view */
+    .stat-bar {
+      transform-origin: left;
+      animation: bar-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 320px;
+    }
+    [dir="rtl"] .stat-bar { transform-origin: right; }
   }
 }
 @keyframes opener-zoom {
@@ -154,6 +162,7 @@ html {
 @keyframes opener-lift {
   to { transform: translateY(-12vh); opacity: 0; }
 }
+@keyframes bar-fill { from { transform: scaleX(0); } }
 @keyframes reveal-up {
   from { transform: translateY(48px); opacity: 0; }
   to { transform: none; opacity: 1; }

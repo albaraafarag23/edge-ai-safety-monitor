@@ -53,3 +53,7 @@ config/cameras.json
 portal/*.db
 portal/ui/
 .env.bak*
+
+# The codes of practice, cut into clauses for the website chat (made from sitesentry-regs, see frontend/README.md)
+frontend/chat/clauses.json
+.dev.vars

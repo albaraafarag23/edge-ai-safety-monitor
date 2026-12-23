@@ -1,8 +1,9 @@
-import { ArrowRight, BellRing, BookOpen, Check, Cpu, ExternalLink, Mail, Menu, ScanEye, Video, X } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, BellRing, BookOpen, Check, Cpu, ExternalLink, Mail, Menu, MessageCircle, Play, ScanEye, Video, X } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LogoMark, PRODUCT_NAME } from "../components/Brand";
 import { CameraFrame } from "../components/CameraFrame";
+import type { ChatMessage } from "../components/Chat";
 import {
   AutoVideo,
   Chapter,
@@ -51,7 +52,7 @@ const TEXT = bilingual(
     } as Record<DemoStatus, string>,
     demoOfflineHint: "The console runs on the on-site device, which is switched off at the moment",
     tagline: "Construction safety",
-    nav: { faq: "FAQ", team: "Team", tryIt: "Try it", regs: "Ask the regulations", results: "Results", film: "Film", menu: "Menu", close: "Close menu" },
+    nav: { faq: "FAQ", team: "Team", tryIt: "Try it", regs: "Ask the regulations", results: "Results", film: "Film", menu: "Menu", close: "Close menu", watchFilm: "Watch the film", chat: "Ask a question" },
     severity: { CRITICAL: "CRITICAL", HIGH: "HIGH", MEDIUM: "MEDIUM" } as Record<Severity, string>,
     hero: {
       line1: "Every risk on site,",
@@ -345,7 +346,7 @@ const TEXT = bilingual(
     },
     demoOfflineHint: "تعمل لوحة التحكم على جهاز الموقع، وهو مطفأ حاليًا",
     tagline: "سلامة مواقع البناء",
-    nav: { faq: "الأسئلة الشائعة", team: "الفريق", tryIt: "جرّبه", regs: "اسأل اللوائح", results: "النتائج", film: "الفيلم", menu: "القائمة", close: "إغلاق القائمة" },
+    nav: { faq: "الأسئلة الشائعة", team: "الفريق", tryIt: "جرّبه", regs: "اسأل اللوائح", results: "النتائج", film: "الفيلم", menu: "القائمة", close: "إغلاق القائمة", watchFilm: "شاهد الفيلم", chat: "اطرح سؤالًا" },
     severity: { CRITICAL: "حرج", HIGH: "مرتفع", MEDIUM: "متوسط" },
     hero: {
       line1: "كل خطر في الموقع،",
@@ -803,7 +804,7 @@ function PhoneMenu({ active, onClose }: { active: string | null; onClose: () => 
 }
 
 /** The page's two main buttons. The yellow one is what works right now: "Try it" while the live demo is off. */
-function MainActions({ className }: { className: string }) {
+function MainActions({ className, film = false }: { className: string; film?: boolean }) {
   const t = useText(TEXT);
   const offline = useDemoStatus() === "offline";
   const main = "bg-amber-400 text-ink hover:bg-amber-300";
@@ -816,6 +817,11 @@ function MainActions({ className }: { className: string }) {
       <a href="#try" className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${offline ? main : second}`}>
         {t.nav.tryIt}
       </a>
+      {film && (
+        <a href="#film" className="inline-flex items-center gap-1.5 px-2 py-2.5 text-sm font-semibold text-paper hover:text-amber-300">
+          <Play className="h-4 w-4 fill-current" aria-hidden /> {t.nav.watchFilm}
+        </a>
+      )}
       <DemoBadge />
     </div>
   );
@@ -848,7 +854,7 @@ function Hero() {
               </li>
             ))}
           </ol>
-          <MainActions className="mt-8" />
+          <MainActions className="mt-8" film />
         </div>
       </div>
     </section>
@@ -886,13 +892,28 @@ function Card({ media, title, children, link, className = "", bare = false }: {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+/** The share a figure stands for ("95%", "10 / 11"), or null when it isn't one ("30 fps"). */
+function share(value: string): number | null {
+  const percent = /^([\d.]+)%\+?$/.exec(value);
+  if (percent) return Number(percent[1]) / 100;
+  const of = /^(\d+) \/ (\d+)$/.exec(value);
+  return of ? Number(of[1]) / Number(of[2]) : null;
+}
+
+function Stat({ value, label, bar = false }: { value: string; label: string; bar?: boolean }) {
+  const part = bar ? share(value) : null;
   return (
     <div className="reveal border-t border-ink/20 pt-4">
       {/* figures read left to right in Arabic too, or "42 / 43" turns into "43 / 42" */}
       <p className="font-display text-5xl font-semibold tracking-tight sm:text-6xl">
         <bdi dir="ltr">{value}</bdi>
       </p>
+      {part !== null && (
+        // overflow-clip, not -hidden: a hidden box counts as a scroller, and the bar would follow that instead of the page
+        <div className="mt-3 h-1.5 max-w-[16rem] overflow-clip rounded-full bg-ink/10" aria-hidden>
+          <div className="stat-bar h-full rounded-full bg-amber-500" style={{ width: `${part * 100}%` }} />
+        </div>
+      )}
       <p className="mt-2 max-w-[16rem] text-sm leading-6 text-ink/65">{label}</p>
     </div>
   );
@@ -1207,6 +1228,38 @@ function Closing() {
 // "Try it" (with the Markdown renderer for its sample report) loads after the first screen, keeping the first download small
 const TryIt = lazy(() => import("../components/TryIt").then((m) => ({ default: m.TryIt })));
 
+// the chat loads when it is first opened
+const Chat = lazy(() => import("../components/Chat").then((m) => ({ default: m.Chat })));
+
+/** The round button in the corner, and the chat it opens. Only on the public site: its answers come from /ask there. */
+function ChatCorner() {
+  const t = useText(TEXT);
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => {
+    setOpen(false);
+    window.setTimeout(() => button.current?.focus({ preventScroll: true }));
+  }, []);
+  if (open)
+    return (
+      <Suspense fallback={null}>
+        <Chat messages={messages} setMessages={setMessages} onClose={close} />
+      </Suspense>
+    );
+  return (
+    <button
+      ref={button}
+      type="button"
+      data-overlay
+      onClick={() => setOpen(true)}
+      className="fixed end-4 bottom-4 z-30 inline-flex h-12 items-center gap-2 rounded-full bg-amber-400 px-4 font-display text-sm font-semibold text-ink shadow-lg ring-1 ring-ink/15 hover:bg-amber-300 sm:end-6 sm:bottom-6"
+    >
+      <MessageCircle className="h-5 w-5" aria-hidden /> {t.nav.chat}
+    </button>
+  );
+}
+
 const REGS_URL = "https://sitesentry-regs.streamlit.app";
 const REGS_CODE = "https://github.com/albaraafarag23/sitesentry-regs";
 
@@ -1372,7 +1425,7 @@ function Results() {
         </div>
         <div className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
           {t.items.map(([value, label]) => (
-            <Stat key={label} value={value} label={label} />
+            <Stat key={label} value={value} label={label} bar />
           ))}
         </div>
         <p className="reveal mt-12 max-w-2xl font-serif text-lg text-ink/65 italic">{t.note}</p>
@@ -1440,6 +1493,7 @@ export function Landing() {
         <Suspense fallback={<section id="try" className="min-h-[100svh] bg-paper" aria-busy="true" />}>
           <TryIt />
         </Suspense>
+        <SiteFilm />
         <PpeChapter />
         <SmokingChapter />
         <ZonesChapter />
@@ -1448,13 +1502,13 @@ export function Landing() {
         <ConsoleChapter />
         <EdgeChapter />
         <RulebookChapter />
-        <SiteFilm />
         <Results />
         <Faq />
         <Team />
         <Closing />
       </main>
       <Footer />
+      {IS_STATIC_SITE && <ChatCorner />}
     </div>
   );
 }
